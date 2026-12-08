@@ -5,11 +5,11 @@
 > **Current implementation scope:** the code in this repository is an
 > intentionally smaller local POC than the target architecture described
 > below. It clones a repository, builds its root-level `Dockerfile` directly
-> into Minikube, deploys a single app container with a NodePort Service, and
-> returns the Minikube IP and allocated port after the rollout is ready. It
-> does not currently provide a registry, PostgreSQL, Ingress, persistence,
-> or asynchronous project statuses. See the root README for the runnable
-> setup and API contract.
+> into Minikube, deploys a single app container behind a ClusterIP Service,
+> and returns a local URL through `kubectl port-forward` after the rollout is
+> ready. It does not currently provide a registry, PostgreSQL, Ingress,
+> persistence, or asynchronous project statuses. See the root README for the
+> runnable setup and API contract.
 
 ## 1. Purpose
 
