@@ -28,6 +28,7 @@ L'application est servie sur `http://localhost:5173`.
 | `npm run typecheck` | vérification des types |
 | `npm run lint` | analyse ESLint |
 | `npm run format` | formatage Prettier de `src/` |
+| `npm run format:check` | vérifie le formatage Prettier sans modifier les fichiers |
 
 ## Variables d'environnement
 
