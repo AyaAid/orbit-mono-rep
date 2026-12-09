@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import logo from '../assets/logo-orbit.svg';
 
-const DOCUMENTATION_URL = 'https://github.com/AyaAid/orbit-front/tree/main/docs';
+const DOCUMENTATION_URL = 'https://github.com/AyaAid/orbit-mono-rep/tree/main/docs';
 
 /** Renders the global navigation bar. */
 export default function TopBar() {
