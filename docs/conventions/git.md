@@ -85,3 +85,42 @@ Une PR qui touche le frontend et le backend utilise la zone `repo`. La descripti
 - Au moins une personne relit chaque PR avant fusion.
 - Les commentaires de relecture sont traités dans la même branche, par de nouveaux commits.
 - Avant de demander une relecture, on vérifie que le lint, le build et la documentation passent.
+
+## Contrôles automatiques
+
+Chaque PR vers `dev` ou `main` lance le workflow `.github/workflows/ci.yml`. Une PR ne peut être fusionnée que si tous les contrôles obligatoires sont verts et que la branche est à jour avec sa cible.
+
+| Contrôle | Ce qu'il vérifie | Obligatoire |
+|---|---|---|
+| `frontend` | formatage Prettier, lint, types et build du dossier `frontend/` | oui |
+| `docs` | build du site de documentation, donc liens cassés et erreurs de syntaxe | oui |
+| `backend` | pas encore de contrôle : il sera ajouté avec le lint et les tests | non |
+
+### Les lancer en local avant de pousser
+
+Depuis `frontend/` :
+
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm run build
+```
+
+Depuis la racine du dépôt :
+
+```bash
+npm run docs:build
+```
+
+Si `format:check` échoue, `npm run format` corrige les fichiers automatiquement.
+
+### Quand un contrôle échoue
+
+1. Ouvre l'onglet *Checks* de la PR et déplie l'étape en rouge pour lire l'erreur.
+2. Corrige en local, committe, pousse : les contrôles se relancent seuls.
+3. Si la PR est signalée « out-of-date », clique sur *Update branch*.
+
+### Modifier un contrôle
+
+Les noms `frontend` et `docs` sont ceux inscrits dans la protection des branches. Renommer un job dans `ci.yml` demande de mettre à jour la règle (*Settings → Branches*) en même temps, sinon les PR restent bloquées en attente d'un contrôle qui n'existe plus. Un nouveau contrôle devient obligatoire en l'ajoutant à cette même règle, après sa première exécution.
