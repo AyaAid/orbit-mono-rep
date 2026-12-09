@@ -9,6 +9,7 @@
 ## Installer et lancer
 
 ```bash
+cd frontend
 npm ci
 npm run dev
 ```
@@ -16,6 +17,8 @@ npm run dev
 L'application est servie sur `http://localhost:5173`.
 
 ## Commandes
+
+À lancer depuis le dossier `frontend/`. La documentation se lance depuis la racine : voir le [démarrage général](../getting-started.md).
 
 | Commande | Effet |
 |---|---|
@@ -25,9 +28,6 @@ L'application est servie sur `http://localhost:5173`.
 | `npm run typecheck` | vérification des types |
 | `npm run lint` | analyse ESLint |
 | `npm run format` | formatage Prettier de `src/` |
-| `npm run docs:dev` | aperçu de la documentation |
-| `npm run docs:build` | build de la documentation |
-| `npm run docs:preview` | sert la documentation construite |
 
 ## Variables d'environnement
 
@@ -36,13 +36,13 @@ L'application est servie sur `http://localhost:5173`.
 | `VITE_API_TARGET` | `http://localhost:8000` | adresse du backend visée par le proxy de développement |
 | `VITE_USE_MOCK` | `false` | `true` remplace l'API par une simulation dans le navigateur |
 
-Pour la modifier sur ta machine, copie `.env.example` en `.env.local`.
+Pour la modifier sur ta machine, copie `frontend/.env.example` en `frontend/.env.local`.
 
 En développement, les requêtes vers `/api/*` sont relayées au backend sans le préfixe `/api`. Le navigateur ne voit qu'une seule origine, ce qui évite les problèmes de CORS.
 
 ## Mode mock
 
-Le mode mock permet de travailler sans backend. Ajoute cette ligne dans `.env.local`, puis relance `npm run dev` :
+Le mode mock permet de travailler sans backend. Ajoute cette ligne dans `frontend/.env.local`, puis relance `npm run dev` :
 
 ```
 VITE_USE_MOCK=true

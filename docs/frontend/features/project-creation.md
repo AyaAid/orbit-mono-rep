@@ -6,7 +6,7 @@ L'utilisateur saisit le nom du projet, l'URL de son dépôt Git et, s'il le souh
 
 **Adresse** : `/projects/new`
 
-**Fichiers** : `src/pages/NewProjectPage.tsx`, `src/pages/ProjectPage.tsx`, `src/projects/ProjectForm.tsx`, `src/projects/useCreateProject.ts`, `src/projects/validation.ts`, `src/components/TextField.tsx`, `src/components/PipelinePanel.tsx`, `src/components/StatusBadge.tsx`, `src/App.css`
+**Fichiers** : `frontend/src/pages/NewProjectPage.tsx`, `frontend/src/pages/ProjectPage.tsx`, `frontend/src/projects/ProjectForm.tsx`, `frontend/src/projects/useCreateProject.ts`, `frontend/src/projects/validation.ts`, `frontend/src/components/TextField.tsx`, `frontend/src/components/PipelinePanel.tsx`, `frontend/src/components/StatusBadge.tsx`, `frontend/src/App.css`
 
 **Déroulement** : envoi du formulaire → `validateProjectForm` → `toCreateProjectRequest` → `api.createProject` → redirection vers `/projects/:id`.
 
@@ -39,7 +39,7 @@ La page `/projects/:id` n'affiche pour l'instant que l'identifiant du projet : s
 ## Fonctions
 
 ### `NewProjectPage()`
-**Fichier** : `src/pages/NewProjectPage.tsx`
+**Fichier** : `frontend/src/pages/NewProjectPage.tsx`
 **Rôle** : page de création, avec le formulaire et les étapes du déploiement.
 **Entrée** : aucune.
 **Sortie** : le fil d'Ariane, le titre, `ProjectForm` et `PipelinePanel`.
@@ -48,7 +48,7 @@ La page `/projects/:id` n'affiche pour l'instant que l'identifiant du projet : s
 **Appelle** : `ProjectForm`, `PipelinePanel`.
 
 ### `ProjectForm()`
-**Fichier** : `src/projects/ProjectForm.tsx`
+**Fichier** : `frontend/src/projects/ProjectForm.tsx`
 **Rôle** : formulaire de création d'un projet.
 **Entrée** : aucune.
 **Sortie** : les trois champs, leurs messages et les boutons « Annuler » et « Créer le projet ».
@@ -57,7 +57,7 @@ La page `/projects/:id` n'affiche pour l'instant que l'identifiant du projet : s
 **Appelle** : `useCreateProject`, `TextField`.
 
 ### `useCreateProject()`
-**Fichier** : `src/projects/useCreateProject.ts`
+**Fichier** : `frontend/src/projects/useCreateProject.ts`
 **Rôle** : regroupe la validation, l'envoi et la redirection.
 **Entrée** : aucune.
 **Sortie** : `fieldErrors` (`FieldErrors`), `formError`, `isSubmitting`, `submit(values)` et `clearFieldError(field)`.
@@ -66,7 +66,7 @@ La page `/projects/:id` n'affiche pour l'instant que l'identifiant du projet : s
 **Appelle** : `validateProjectForm`, `toCreateProjectRequest`, `api.createProject`, navigation vers `/projects/:id`.
 
 ### `validateProjectForm(values)`
-**Fichier** : `src/projects/validation.ts`
+**Fichier** : `frontend/src/projects/validation.ts`
 **Rôle** : vérifie les valeurs avant l'envoi.
 **Entrée** : `values`, de type `ProjectFormValues`.
 **Sortie** : un `FieldErrors`, vide si tout est valide.
@@ -75,7 +75,7 @@ La page `/projects/:id` n'affiche pour l'instant que l'identifiant du projet : s
 **Appelle** : `nameError`, `repositoryUrlError`, `portError`.
 
 ### `toCreateProjectRequest(values)`
-**Fichier** : `src/projects/validation.ts`
+**Fichier** : `frontend/src/projects/validation.ts`
 **Rôle** : convertit les valeurs du formulaire en corps de requête.
 **Entrée** : `values`, de type `ProjectFormValues`, déjà validées.
 **Sortie** : un `CreateProjectRequest` ; `port` est omis si le champ est vide.
@@ -84,7 +84,7 @@ La page `/projects/:id` n'affiche pour l'instant que l'identifiant du projet : s
 **Appelle** : rien.
 
 ### `TextField(props)`
-**Fichier** : `src/components/TextField.tsx`
+**Fichier** : `frontend/src/components/TextField.tsx`
 **Rôle** : champ avec libellé et texte d'aide, remplacé par le message d'erreur.
 **Entrée** : `id`, `label`, `helper`, `error` facultatif et les attributs d'un `input`.
 **Sortie** : le champ, relié à son message pour les lecteurs d'écran.
@@ -93,7 +93,7 @@ La page `/projects/:id` n'affiche pour l'instant que l'identifiant du projet : s
 **Appelle** : rien.
 
 ### `PipelinePanel()`
-**Fichier** : `src/components/PipelinePanel.tsx`
+**Fichier** : `frontend/src/components/PipelinePanel.tsx`
 **Rôle** : explique les étapes qui suivent la création.
 **Entrée** : aucune.
 **Sortie** : la liste des cinq étapes.
@@ -102,7 +102,7 @@ La page `/projects/:id` n'affiche pour l'instant que l'identifiant du projet : s
 **Appelle** : `StatusBadge`.
 
 ### `StatusBadge(props)`
-**Fichier** : `src/components/StatusBadge.tsx`
+**Fichier** : `frontend/src/components/StatusBadge.tsx`
 **Rôle** : affiche un statut sous forme d'étiquette colorée.
 **Entrée** : `status`, un `ProjectStatus` autre que `FAILED`, pas encore nécessaire ici.
 **Sortie** : l'étiquette.
@@ -111,7 +111,7 @@ La page `/projects/:id` n'affiche pour l'instant que l'identifiant du projet : s
 **Appelle** : rien.
 
 ### `ProjectPage()`
-**Fichier** : `src/pages/ProjectPage.tsx`
+**Fichier** : `frontend/src/pages/ProjectPage.tsx`
 **Rôle** : page minimale ouverte après la création.
 **Entrée** : `id`, lu dans l'URL.
 **Sortie** : le fil d'Ariane et l'identifiant.

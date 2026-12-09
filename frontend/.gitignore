@@ -4,7 +4,6 @@ dist/
 .env.local
 .env.*.local
 *.tsbuildinfo
-docs/.vitepress/cache/
 *.log
 .DS_Store
 .vscode/*

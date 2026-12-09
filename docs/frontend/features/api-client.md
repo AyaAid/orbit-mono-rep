@@ -4,15 +4,15 @@
 
 Le client API permet de créer un projet à partir d'un dépôt Git et de consulter son état. Le [formulaire de création](./project-creation.md) l'utilise.
 
-**Fichiers** : `src/api/client.ts`, `src/api/http.ts`, `src/api/mock.ts`, `src/api/errors.ts`, `src/types/project.ts`, `src/vite-env.d.ts`, `vite.config.ts`
+**Fichiers** : `frontend/src/api/client.ts`, `frontend/src/api/http.ts`, `frontend/src/api/mock.ts`, `frontend/src/api/errors.ts`, `frontend/src/types/project.ts`, `frontend/src/vite-env.d.ts`, `frontend/vite.config.ts`
 
 **Déroulement** : action de l'utilisateur → `api.createProject` ou `api.getProject` → selon `VITE_USE_MOCK`, soit le mock, soit une requête vers `/api/...` relayée au backend par le proxy Vite.
 
-Le reste de l'application importe uniquement `api` et `ApiError` depuis `src/api/client.ts`.
+Le reste de l'application importe uniquement `api` et `ApiError` depuis `frontend/src/api/client.ts`.
 
 ## Types
 
-Les types sont définis dans `src/types/project.ts` et suivent le contrat `docs/CONTRACT.md` du dépôt backend.
+Les types sont définis dans `frontend/src/types/project.ts` et suivent le [contrat de l'API](../../contract/index.md).
 
 | Type | Usage |
 |---|---|
@@ -43,7 +43,7 @@ Le backend n'applique pas encore tout le contrat : `POST /projects` attend la fi
 ## Fonctions
 
 ### `httpApi.createProject(request)`
-**Fichier** : `src/api/http.ts`
+**Fichier** : `frontend/src/api/http.ts`
 **Rôle** : demande au backend de créer un projet, ce qui lance son déploiement.
 **Entrée** : `request`, de type `CreateProjectRequest`.
 **Sortie** : une promesse de `Project`.
@@ -52,7 +52,7 @@ Le backend n'applique pas encore tout le contrat : `POST /projects` attend la fi
 **Appelle** : `requestProject`, `POST /projects`.
 
 ### `httpApi.getProject(id)`
-**Fichier** : `src/api/http.ts`
+**Fichier** : `frontend/src/api/http.ts`
 **Rôle** : récupère l'état courant d'un projet, pour suivre son déploiement.
 **Entrée** : `id` (`string`), encodé avant d'être placé dans l'URL.
 **Sortie** : une promesse de `Project`.
@@ -61,7 +61,7 @@ Le backend n'applique pas encore tout le contrat : `POST /projects` attend la fi
 **Appelle** : `requestProject`, `GET /projects/{id}`.
 
 ### `mockApi.createProject(request)`
-**Fichier** : `src/api/mock.ts`
+**Fichier** : `frontend/src/api/mock.ts`
 **Rôle** : simule la création d’un projet, pour développer sans backend.
 **Entrée** : `request`, de type `CreateProjectRequest`.
 **Sortie** : une promesse de `Project` au statut `QUEUED`.
@@ -70,7 +70,7 @@ Le backend n'applique pas encore tout le contrat : `POST /projects` attend la fi
 **Appelle** : `rejectSimulatedInvalidRequest`, `toProject`, mémoire du navigateur.
 
 ### `mockApi.getProject(id)`
-**Fichier** : `src/api/mock.ts`
+**Fichier** : `frontend/src/api/mock.ts`
 **Rôle** : renvoie l'état simulé d'un projet à l'instant de l'appel.
 **Entrée** : `id` (`string`).
 **Sortie** : une promesse de `Project`.
@@ -79,16 +79,16 @@ Le backend n'applique pas encore tout le contrat : `POST /projects` attend la fi
 **Appelle** : `toProject`, mémoire du navigateur.
 
 ### `new ApiError(status, message, fieldErrors)`
-**Fichier** : `src/api/errors.ts`
+**Fichier** : `frontend/src/api/errors.ts`
 **Rôle** : représente une réponse en échec de l'API.
 **Entrée** : `status` (`number`), `message` (`string`) et `fieldErrors` (`FieldErrors`, vide par défaut).
 **Sortie** : une instance d'`Error` nommée `ApiError`.
 **Erreurs** : aucune.
-**Utilisée par** : `toApiError`, le mock ; réexportée par `src/api/client.ts`.
+**Utilisée par** : `toApiError`, le mock ; réexportée par `frontend/src/api/client.ts`.
 **Appelle** : le constructeur d'`Error`.
 
 ### `toApiError(status, body, statusText)`
-**Fichier** : `src/api/errors.ts`
+**Fichier** : `frontend/src/api/errors.ts`
 **Rôle** : transforme une réponse en échec en `ApiError`, à partir du champ `detail`.
 **Entrée** : le code HTTP, le corps brut de la réponse et le texte du statut.
 **Sortie** : une `ApiError`, avec des messages par champ pour les 422 et 400.
