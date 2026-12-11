@@ -1,8 +1,8 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from build.docker import build_image
-from build.git import clone_repository
+from infrastructure.build.docker import build_image
+from infrastructure.build.git import clone_repository
 
 
 class BuildService:
