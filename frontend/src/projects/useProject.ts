@@ -16,13 +16,11 @@ export function useProject(id: string) {
   const [state, setState] = useState<ProjectState>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
-  /** Fetches the project, then schedules the next refresh while it can still change. */
   useEffect(() => {
     let isCancelled = false;
     let hasLoaded = false;
     let timer: number | undefined;
 
-    /** Requests the project once and records the outcome. */
     async function load(): Promise<void> {
       try {
         const project = await api.getProject(id);
@@ -46,7 +44,6 @@ export function useProject(id: string) {
     };
   }, [id, attempt]);
 
-  /** Loads the project again after a failure. */
   function retry(): void {
     setState({ kind: 'loading' });
     setAttempt((count) => count + 1);

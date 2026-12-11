@@ -15,7 +15,6 @@ const DOTS: Record<ProjectStatus, string> = {
   FAILED: dotFailed,
 };
 
-/** Renders a project status as a coloured badge. */
 export default function StatusBadge({ status }: { status: ProjectStatus }) {
   return (
     <span className={`badge badge-${status.toLowerCase()}`}>

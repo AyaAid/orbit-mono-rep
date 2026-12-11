@@ -10,7 +10,6 @@ export const DEPLOYMENT_STEPS: { status: DeploymentStep; caption: string; failur
   { status: 'READY', caption: 'En ligne', failure: 'Échec de la mise en ligne' },
 ];
 
-/** Tells whether a project has reached a status that will no longer change. */
 export function isFinished(status: ProjectStatus): boolean {
   return status === 'READY' || status === 'FAILED';
 }

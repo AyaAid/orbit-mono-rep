@@ -8,21 +8,17 @@ import type { ProjectFormValues } from './validation';
 
 const INITIAL_VALUES: ProjectFormValues = { name: '', repositoryUrl: '', port: '8000' };
 
-/** Renders the project creation form with its validation and API errors. */
 export default function ProjectForm() {
   const [values, setValues] = useState(INITIAL_VALUES);
   const { fieldErrors, formError, isSubmitting, submit, clearFieldError } = useCreateProject();
 
-  /** Returns the change handler that updates one value and clears its error. */
   function handleChange(key: keyof ProjectFormValues, field: ProjectField) {
-    /** Stores the typed value. */
     return (event: ChangeEvent<HTMLInputElement>) => {
       setValues((current) => ({ ...current, [key]: event.target.value }));
       clearFieldError(field);
     };
   }
 
-  /** Submits the form without reloading the page. */
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void submit(values);

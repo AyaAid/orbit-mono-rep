@@ -10,7 +10,6 @@ const NAME_PATTERN = /^[a-z0-9-]+$/;
 const NAME_MAX_LENGTH = 63;
 const MAX_PORT = 65535;
 
-/** Returns the error message for a project name, if any. */
 function nameError(name: string): string | undefined {
   if (!name) return 'Le nom du projet est obligatoire.';
   if (!NAME_PATTERN.test(name)) {
@@ -20,7 +19,6 @@ function nameError(name: string): string | undefined {
   return undefined;
 }
 
-/** Returns the error message for a repository URL, if any. */
 function repositoryUrlError(repositoryUrl: string): string | undefined {
   if (!repositoryUrl) return 'L’URL du dépôt est obligatoire.';
   if (!/^https?:\/\//i.test(repositoryUrl)) {
@@ -30,7 +28,6 @@ function repositoryUrlError(repositoryUrl: string): string | undefined {
   return undefined;
 }
 
-/** Returns the error message for the optional port, if any. */
 function portError(port: string): string | undefined {
   if (!port) return undefined;
   const value = Number(port);
@@ -38,7 +35,6 @@ function portError(port: string): string | undefined {
   return `Le port doit être un nombre entier entre 1 et ${MAX_PORT}.`;
 }
 
-/** Checks the form values before they are sent to the API. */
 export function validateProjectForm({ name, repositoryUrl, port }: ProjectFormValues): FieldErrors {
   const errors: FieldErrors = {
     name: nameError(name),
@@ -48,7 +44,6 @@ export function validateProjectForm({ name, repositoryUrl, port }: ProjectFormVa
   return Object.fromEntries(Object.entries(errors).filter(([, message]) => message));
 }
 
-/** Converts valid form values into the API request body. */
 export function toCreateProjectRequest(values: ProjectFormValues): CreateProjectRequest {
   const port = values.port.trim();
   return {

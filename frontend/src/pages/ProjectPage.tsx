@@ -8,7 +8,6 @@ import StatusPanel from '../projects/StatusPanel';
 import { useProject } from '../projects/useProject';
 import type { Project } from '../types/project';
 
-/** Renders the header, progress, status and details of a loaded project. */
 function ProjectOverview({ project }: { project: Project }) {
   return (
     <>
@@ -31,7 +30,6 @@ function ProjectOverview({ project }: { project: Project }) {
   );
 }
 
-/** Loads a project and renders the view matching the result. */
 function ProjectView({ id }: { id: string }) {
   const { state, retry } = useProject(id);
   return (
@@ -44,7 +42,6 @@ function ProjectView({ id }: { id: string }) {
   );
 }
 
-/** Renders the page of the project identified by the URL. */
 export default function ProjectPage() {
   const { id = '' } = useParams();
   return <ProjectView key={id} id={id} />;

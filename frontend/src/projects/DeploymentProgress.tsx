@@ -15,14 +15,12 @@ const REFRESH_LABELS: Partial<Record<ProjectStatus, string>> = {
   FAILED: 'Arrêté · actualisation arrêtée',
 };
 
-/** Returns how a step is drawn, given the step the project has reached. */
 function stepState(index: number, reached: number, status: ProjectStatus): StepState {
   if (index < reached || status === 'READY') return 'done';
   if (index > reached) return 'pending';
   return status === 'FAILED' ? 'failed' : 'current';
 }
 
-/** Renders the round marker of a step. */
 function StepIndicator({ state }: { state: StepState }) {
   return (
     <span className={`step-indicator step-indicator-${state}`}>
@@ -33,7 +31,6 @@ function StepIndicator({ state }: { state: StepState }) {
   );
 }
 
-/** Renders the deployment steps of a project and whether the page is still refreshing. */
 export default function DeploymentProgress({ project }: { project: Project }) {
   const currentStatus = project.status === 'FAILED' ? failedStep(project) : project.status;
   const reached = DEPLOYMENT_STEPS.findIndex((step) => step.status === currentStatus);

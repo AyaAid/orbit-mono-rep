@@ -1,6 +1,5 @@
 import type { Project } from '../types/project';
 
-/** Renders one labelled value, greyed out with a placeholder when it is missing. */
 function DetailRow({
   label,
   value,
@@ -18,7 +17,6 @@ function DetailRow({
   );
 }
 
-/** Renders the technical information of a project. */
 export default function ProjectDetails({ project }: { project: Project }) {
   const namespace = project.status === 'FAILED' ? null : `project-${project.id}`;
   return (

@@ -1,6 +1,5 @@
 import iconAlert from '../assets/icon-alert.svg';
 
-/** Renders the banner shown when a project cannot be loaded, with a way to retry. */
 export default function LoadError({
   httpStatus,
   onRetry,

@@ -6,7 +6,6 @@ import iconSuccess from '../assets/icon-success.svg';
 import type { Project } from '../types/project';
 import { failedStep } from './deployment';
 
-/** Returns the advice shown under the error of a failed deployment. */
 function failureAdvice(error: string | null): string {
   if (error?.includes('Dockerfile')) {
     return 'Ajoute un Dockerfile à la racine du dépôt, puis crée un nouveau projet.';
@@ -14,7 +13,6 @@ function failureAdvice(error: string | null): string {
   return "Corrige l'erreur dans le dépôt, puis crée un nouveau projet.";
 }
 
-/** Tells the user the deployment is still running. */
 function PendingPanel() {
   return (
     <section className="status-panel status-panel-pending">
@@ -30,7 +28,6 @@ function PendingPanel() {
   );
 }
 
-/** Gives access to the deployed application. */
 function ReadyPanel({ url }: { url: string | null }) {
   return (
     <section className="status-panel status-panel-ready">
@@ -53,11 +50,9 @@ function ReadyPanel({ url }: { url: string | null }) {
   );
 }
 
-/** Shows why the deployment failed and what to do next. */
 function FailedPanel({ project }: { project: Project }) {
   const { error } = project;
 
-  /** Puts the error message in the clipboard. */
   function copyError(): void {
     if (error) void navigator.clipboard.writeText(error);
   }
@@ -84,7 +79,6 @@ function FailedPanel({ project }: { project: Project }) {
   );
 }
 
-/** Renders the panel matching the status of a project. */
 export default function StatusPanel({ project }: { project: Project }) {
   if (project.status === 'READY') return <ReadyPanel url={project.url} />;
   if (project.status === 'FAILED') return <FailedPanel project={project} />;

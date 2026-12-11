@@ -4,7 +4,6 @@ import { api, ApiError } from '../api/client';
 import type { FieldErrors, ProjectField } from '../types/project';
 import { toCreateProjectRequest, validateProjectForm, type ProjectFormValues } from './validation';
 
-/** Returns the message shown above the form for an error tied to no field. */
 function toFormError(error: unknown): string {
   if (!(error instanceof ApiError)) {
     return 'Impossible de joindre l’API Orbit. Vérifie qu’elle est démarrée, puis réessaie.';
@@ -13,7 +12,6 @@ function toFormError(error: unknown): string {
   return `La création a échoué (erreur ${error.status}). Réessaie dans un instant.`;
 }
 
-/** Validates and submits the creation form, then opens the new project page. */
 export function useCreateProject() {
   const navigate = useNavigate();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -29,7 +27,6 @@ export function useCreateProject() {
     };
   }, []);
 
-  /** Sends the project if the values are valid, or records what is wrong. */
   async function submit(values: ProjectFormValues): Promise<void> {
     const errors = validateProjectForm(values);
     setFieldErrors(errors);
@@ -48,7 +45,6 @@ export function useCreateProject() {
     }
   }
 
-  /** Removes the form error and the error of the field the user is correcting. */
   function clearFieldError(field: ProjectField): void {
     setFormError(null);
     setFieldErrors((errors) => ({ ...errors, [field]: undefined }));

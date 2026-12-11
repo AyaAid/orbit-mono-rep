@@ -5,7 +5,6 @@ import NewProjectPage from './pages/NewProjectPage';
 import ProjectPage from './pages/ProjectPage';
 import './App.css';
 
-/** Renders the navigation bar and the page matching the URL. */
 export default function App() {
   return (
     <>

@@ -2,7 +2,6 @@ import { Link } from 'react-router';
 import PipelinePanel from '../components/PipelinePanel';
 import ProjectForm from '../projects/ProjectForm';
 
-/** Renders the page used to deploy a new repository. */
 export default function NewProjectPage() {
   return (
     <main className="page">

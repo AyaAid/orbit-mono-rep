@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 
-/** Renders the message shown when no project matches the URL. */
 export default function ProjectNotFound() {
   return (
     <section className="card not-found">

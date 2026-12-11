@@ -3,7 +3,6 @@ import logo from '../assets/logo-orbit.svg';
 
 const DOCUMENTATION_URL = 'https://github.com/AyaAid/orbit-mono-rep/tree/main/docs';
 
-/** Renders the global navigation bar. */
 export default function TopBar() {
   return (
     <header className="topbar">

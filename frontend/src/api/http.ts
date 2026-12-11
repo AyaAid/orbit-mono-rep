@@ -3,7 +3,6 @@ import { toApiError } from './errors';
 
 const BASE = '/api';
 
-/** Calls the API and returns the parsed JSON, or throws an ApiError. */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     headers: { 'Content-Type': 'application/json' },
@@ -23,9 +22,7 @@ async function requestProject(path: string, init?: RequestInit): Promise<Project
 }
 
 export const httpApi: ProjectsApi = {
-  /** Sends the project creation request to the API. */
   createProject: (input: CreateProjectRequest) =>
     requestProject('/projects', { method: 'POST', body: JSON.stringify(input) }),
-  /** Fetches the current state of a project by its id. */
   getProject: (id: string) => requestProject(`/projects/${encodeURIComponent(id)}`),
 };
