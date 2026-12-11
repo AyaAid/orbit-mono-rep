@@ -1,9 +1,8 @@
-# Minikube deployment POC
+# Orbit backend
 
-A small FastAPI API that deploys a Git repository to a local Minikube cluster.
-`POST /projects` clones the repository, builds its root-level `Dockerfile` into
-Minikube's image store, deploys one container behind a Kubernetes Service,
-waits for the deployment to become ready, and returns a local URL.
+A FastAPI API that builds a Git repository's root-level `Dockerfile` as a local
+Docker image, loads it into Minikube, deploys it, waits for it to become ready,
+and returns a local URL.
 
 This is a synchronous local proof of concept: the request stays open while the
 image is built and the app starts. It does not use a registry, database,
@@ -36,9 +35,8 @@ endpoint is available at <http://localhost:8000/>.
 The source is split into layers:
 
 - `api/` defines HTTP routes, Pydantic schemas, and application wiring.
-- `application/` coordinates project creation through builder/deployer
-  interfaces.
-- `domain/` contains the core project model.
+- `application/` coordinates project creation and owns project status changes.
+- `shared/` contains project/result models, the status enum, and shared errors.
 - `infrastructure/` implements Git cloning, image builds, and deployment.
 
 The API is the composition root: it injects infrastructure services into the
@@ -92,7 +90,7 @@ example:
   "repository_url": "https://github.com/your-user/your-fastapi-demo",
   "status": "READY",
   "url": "http://localhost:49152",
-  "image": "poc-project:a1b2c3d4e5f6478899aabbccddeeff00"
+  "image": "orbit-project:a1b2c3d4e5f6478899aabbccddeeff00"
 }
 ```
 
