@@ -12,7 +12,6 @@ const FIELD_KEYWORDS: [ProjectField, RegExp][] = [
 ];
 
 export class ApiError extends Error {
-  /** Builds an API error carrying the HTTP status, message and per-field messages. */
   constructor(
     public status: number,
     message: string,
@@ -23,7 +22,6 @@ export class ApiError extends Error {
   }
 }
 
-/** Reads the `detail` property of an API error body, if there is one. */
 function readDetail(body: string): unknown {
   try {
     return (JSON.parse(body) as { detail?: unknown } | null)?.detail;
@@ -32,13 +30,11 @@ function readDetail(body: string): unknown {
   }
 }
 
-/** Tells whether a 422 list entry has the expected shape. */
 function isValidationDetail(entry: unknown): entry is ValidationDetail {
   const detail = entry as Partial<ValidationDetail> | null;
   return Array.isArray(detail?.loc) && typeof detail.msg === 'string';
 }
 
-/** Maps a 422 validation list to one message per form field. */
 function fieldErrorsFromList(details: ValidationDetail[]): FieldErrors {
   const errors: FieldErrors = {};
   for (const { loc, msg } of details) {
@@ -54,7 +50,6 @@ function fieldErrorsFromText(message: string): FieldErrors {
   return match ? { [match[0]]: message } : {};
 }
 
-/** Tells whether a response body is valid JSON. */
 function isJson(body: string): boolean {
   try {
     JSON.parse(body);
@@ -70,7 +65,6 @@ function readText(body: string, fallbackMessage: string): string {
   return text && !text.startsWith('<') && !isJson(text) ? text : fallbackMessage;
 }
 
-/** Turns a failed API response into an ApiError. */
 export function toApiError(status: number, body: string, statusText: string): ApiError {
   const detail = readDetail(body);
   const fallbackMessage = statusText || `HTTP ${status}`;

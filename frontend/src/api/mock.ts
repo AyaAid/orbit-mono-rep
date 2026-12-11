@@ -12,14 +12,12 @@ interface StoredProject {
 
 const projects = new Map<string, StoredProject>();
 
-/** Returns the status a mock project has reached since its creation. */
 function currentStatus({ request, createdAt }: StoredProject): ProjectStatus {
   const steps = request.name.includes('fail') ? FAILURE_STEPS : SUCCESS_STEPS;
   const elapsedSteps = Math.floor((Date.now() - createdAt) / STEP_DURATION_MS);
   return steps[Math.min(elapsedSteps, steps.length - 1)];
 }
 
-/** Builds the project as the API contract would return it. */
 function toProject(id: string, stored: StoredProject): Project {
   const { name, repository_url } = stored.request;
   const status = currentStatus(stored);
@@ -48,7 +46,6 @@ function rejectSimulatedInvalidRequest({ name, repository_url }: CreateProjectRe
 }
 
 export const mockApi: ProjectsApi = {
-  /** Registers a simulated project and returns it as queued. */
   createProject: async (request: CreateProjectRequest) => {
     rejectSimulatedInvalidRequest(request);
     const id = Math.random().toString(36).slice(2, 10);
@@ -56,7 +53,6 @@ export const mockApi: ProjectsApi = {
     projects.set(id, stored);
     return toProject(id, stored);
   },
-  /** Returns the current state of a simulated project, or throws a 404 ApiError. */
   getProject: async (id: string) => {
     const stored = projects.get(id);
     if (!stored) {

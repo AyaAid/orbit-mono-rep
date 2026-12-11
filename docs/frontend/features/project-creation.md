@@ -6,7 +6,7 @@ L'utilisateur saisit le nom du projet, l'URL de son dépôt Git et, s'il le souh
 
 **Adresse** : `/projects/new`
 
-**Fichiers** : `frontend/src/pages/NewProjectPage.tsx`, `frontend/src/pages/ProjectPage.tsx`, `frontend/src/projects/ProjectForm.tsx`, `frontend/src/projects/useCreateProject.ts`, `frontend/src/projects/validation.ts`, `frontend/src/components/TextField.tsx`, `frontend/src/components/PipelinePanel.tsx`, `frontend/src/components/StatusBadge.tsx`, `frontend/src/App.css`
+**Fichiers** : `frontend/src/pages/NewProjectPage.tsx`, `frontend/src/projects/ProjectForm.tsx`, `frontend/src/projects/useCreateProject.ts`, `frontend/src/projects/validation.ts`, `frontend/src/components/TextField.tsx`, `frontend/src/components/PipelinePanel.tsx`, `frontend/src/components/StatusBadge.tsx`, `frontend/src/App.css`
 
 **Déroulement** : envoi du formulaire → `validateProjectForm` → `toCreateProjectRequest` → `api.createProject` → redirection vers `/projects/:id`.
 
@@ -34,7 +34,7 @@ Pendant l'envoi, les champs sont en lecture seule, pour qu'une erreur ne s'appli
 
 Pour voir les erreurs 400 et 422 sans backend, utilise les [valeurs déclencheuses du mode mock](./api-client.md#mode-mock).
 
-La page `/projects/:id` n'affiche pour l'instant que l'identifiant du projet : son contenu fait partie de KAN-52.
+La suite se passe sur la [page du projet](./project-detail.md).
 
 ## Fonctions
 
@@ -104,19 +104,10 @@ La page `/projects/:id` n'affiche pour l'instant que l'identifiant du projet : s
 ### `StatusBadge(props)`
 **Fichier** : `frontend/src/components/StatusBadge.tsx`
 **Rôle** : affiche un statut sous forme d'étiquette colorée.
-**Entrée** : `status`, un `ProjectStatus` autre que `FAILED`, pas encore nécessaire ici.
+**Entrée** : `status` (`ProjectStatus`).
 **Sortie** : l'étiquette.
 **Erreurs** : aucune.
-**Utilisée par** : `PipelinePanel`.
-**Appelle** : rien.
-
-### `ProjectPage()`
-**Fichier** : `frontend/src/pages/ProjectPage.tsx`
-**Rôle** : page minimale ouverte après la création.
-**Entrée** : `id`, lu dans l'URL.
-**Sortie** : le fil d'Ariane et l'identifiant.
-**Erreurs** : aucune ; l'existence du projet n'est pas vérifiée.
-**Utilisée par** : `App`, route `/projects/:id`.
+**Utilisée par** : `PipelinePanel`, `ProjectPage`.
 **Appelle** : rien.
 
 ## Internal helpers

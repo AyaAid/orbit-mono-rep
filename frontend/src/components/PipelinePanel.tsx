@@ -8,7 +8,6 @@ const STEPS = [
   { status: 'READY', description: 'Ton app est en ligne sur https://<id>.paas.local.' },
 ] as const;
 
-/** Explains the deployment steps that follow a project creation. */
 export default function PipelinePanel() {
   return (
     <aside className="card pipeline">

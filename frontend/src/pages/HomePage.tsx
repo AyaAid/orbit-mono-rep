@@ -1,4 +1,3 @@
-/** Renders the projects home page. */
 export default function HomePage() {
   return (
     <main className="page">

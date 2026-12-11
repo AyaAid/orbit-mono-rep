@@ -7,7 +7,6 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
 }
 
-/** Renders a labelled input with its helper text or error message. */
 export default function TextField({ id, label, helper, error, ...inputProps }: TextFieldProps) {
   const messageId = `${id}-message`;
   return (

@@ -12,7 +12,7 @@ La barre de navigation est présente sur toutes les pages. L'accueil présente l
 |---|---|
 | `/` | accueil |
 | `/projects/new` | [création de projet](./project-creation.md) |
-| `/projects/:id` | page d'un projet |
+| `/projects/:id` | [page d'un projet](./project-detail.md) |
 | autre | redirection vers `/` |
 
 ## Fonctions

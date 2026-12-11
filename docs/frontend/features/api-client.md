@@ -57,7 +57,7 @@ Le backend n'applique pas encore tout le contrat : `POST /projects` attend la fi
 **Entrée** : `id` (`string`), encodé avant d'être placé dans l'URL.
 **Sortie** : une promesse de `Project`.
 **Erreurs** : `ApiError` si la réponse HTTP n'est pas un succès (404 si le projet n'existe pas, 500) ; `TypeError` si le réseau échoue ; `SyntaxError` si une réponse réussie n'est pas du JSON.
-**Utilisée par** : `api` quand `VITE_USE_MOCK` n'est pas `true` ; aucun composant pour l'instant.
+**Utilisée par** : `useProject`, via `api` quand `VITE_USE_MOCK` n'est pas `true`.
 **Appelle** : `requestProject`, `GET /projects/{id}`.
 
 ### `mockApi.createProject(request)`
@@ -75,7 +75,7 @@ Le backend n'applique pas encore tout le contrat : `POST /projects` attend la fi
 **Entrée** : `id` (`string`).
 **Sortie** : une promesse de `Project`.
 **Erreurs** : `ApiError` 404 si l’identifiant est inconnu.
-**Utilisée par** : `api` quand `VITE_USE_MOCK` vaut `true` ; aucun composant pour l'instant.
+**Utilisée par** : `useProject`, via `api` quand `VITE_USE_MOCK` vaut `true`.
 **Appelle** : `toProject`, mémoire du navigateur.
 
 ### `new ApiError(status, message, fieldErrors)`
