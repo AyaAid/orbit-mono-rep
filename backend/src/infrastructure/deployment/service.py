@@ -97,7 +97,7 @@ class DeploymentService:
             "kubectl",
             "--context=minikube",
             "port-forward",
-            f"service/app",
+            "service/app",
             f"{local_port}:{port}",
             "--namespace",
             namespace,
