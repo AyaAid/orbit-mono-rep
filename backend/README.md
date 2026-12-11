@@ -5,8 +5,8 @@ Docker image, loads it into Minikube, deploys it, waits for it to become ready,
 and returns a local URL.
 
 This is a synchronous local proof of concept: the request stays open while the
-image is built and the app starts. It does not use a registry, database,
-Ingress, or persistent project storage.
+image is built and the app starts. It does not use a registry, database, or
+Ingress: project state is kept in memory and lost when the API restarts.
 
 ## Requirements
 
@@ -90,13 +90,27 @@ example:
   "repository_url": "https://github.com/your-user/your-fastapi-demo",
   "status": "READY",
   "url": "http://localhost:49152",
-  "image": "orbit-project:a1b2c3d4e5f6478899aabbccddeeff00"
+  "image": "orbit-project:a1b2c3d4e5f6478899aabbccddeeff00",
+  "error": null
 }
 ```
 
 The returned URL uses a local `kubectl port-forward`, so open it on the same
 machine/environment where the API is running. The API reports Git, image-build,
 and Kubernetes errors as HTTP `502` details.
+
+## Read a project
+
+`GET /projects/{id}` returns the current state of a project, with the same
+fields as above:
+
+```bash
+curl http://localhost:8000/projects/a1b2c3d4e5f6478899aabbccddeeff00
+```
+
+It returns `404` for an unknown id and `422` for an id that is not 32 lowercase
+hexadecimal characters. A failed project has `status: "FAILED"` and its
+message in `error`.
 
 ## Example app
 
