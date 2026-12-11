@@ -1,3 +1,4 @@
+import re
 from typing import Protocol
 from uuid import uuid4
 
@@ -7,8 +8,12 @@ from shared import (
     DeploymentError,
     DeploymentResult,
     Project,
+    ProjectNotFoundError,
     ProjectStatus,
 )
+
+
+_URL_CREDENTIALS = re.compile(r"(?P<scheme>[a-zA-Z][a-zA-Z0-9+.-]*://)[^/\s@]+@")
 
 
 class ProjectBuilder(Protocol):
@@ -21,14 +26,22 @@ class ProjectDeployer(Protocol):
     def wait_until_ready(self, project: Project) -> DeploymentResult: ...
 
 
+class ProjectRepository(Protocol):
+    def get(self, project_id: str) -> Project | None: ...
+
+    def save(self, project: Project) -> None: ...
+
+
 class ProjectService:
     def __init__(
         self,
         builder: ProjectBuilder,
         deployer: ProjectDeployer,
+        repository: ProjectRepository,
     ) -> None:
         self._builder = builder
         self._deployer = deployer
+        self._repository = repository
 
     def create_project(
         self,
@@ -42,18 +55,34 @@ class ProjectService:
             repository_url=repository_url,
             port=port,
         )
+        self._repository.save(project)
         try:
-            project.status = ProjectStatus.BUILDING
+            self._set_status(project, ProjectStatus.BUILDING)
             build_result = self._builder.build(project)
             project.image = build_result.image
-            project.status = ProjectStatus.DEPLOYING
+            self._set_status(project, ProjectStatus.DEPLOYING)
             self._deployer.apply(project, build_result)
-            project.status = ProjectStatus.STARTING
+            self._set_status(project, ProjectStatus.STARTING)
             deployment_result = self._deployer.wait_until_ready(project)
             project.url = deployment_result.url
-            project.status = ProjectStatus.READY
-        except (BuildError, DeploymentError):
-            project.status = ProjectStatus.FAILED
+            self._set_status(project, ProjectStatus.READY)
+        except (BuildError, DeploymentError) as exc:
+            project.error = _redact_secrets(str(exc))
+            self._set_status(project, ProjectStatus.FAILED)
             raise
 
         return project
+
+    def get_project(self, project_id: str) -> Project:
+        project = self._repository.get(project_id)
+        if project is None:
+            raise ProjectNotFoundError(project_id)
+        return project
+
+    def _set_status(self, project: Project, status: ProjectStatus) -> None:
+        project.status = status
+        self._repository.save(project)
+
+
+def _redact_secrets(message: str) -> str:
+    return _URL_CREDENTIALS.sub(r"\g<scheme>***@", message)

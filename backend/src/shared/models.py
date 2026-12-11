@@ -20,6 +20,7 @@ class Project:
     status: ProjectStatus = ProjectStatus.QUEUED
     url: str | None = None
     image: str | None = None
+    error: str | None = None
 
 
 @dataclass(frozen=True)

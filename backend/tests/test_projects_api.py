@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from api.routes.projects import create_projects_router
 from application.project_service import ProjectService
+from infrastructure.persistence import InMemoryProjectRepository
 from shared import BuildResult, DeploymentResult, Project
 
 
@@ -25,7 +26,7 @@ class ProjectsApiTests(unittest.TestCase):
 
         app = FastAPI()
         app.include_router(
-            create_projects_router(ProjectService(Builder(), Deployer()))
+            create_projects_router(ProjectService(Builder(), Deployer(), InMemoryProjectRepository()))
         )
         response = TestClient(app).post(
             "/projects",

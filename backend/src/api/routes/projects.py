@@ -1,8 +1,13 @@
-from fastapi import APIRouter, HTTPException, status
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Path, status
 
 from api.schemas.projects import CreateProjectRequest, ProjectResponse
 from application.project_service import ProjectService
-from shared import BuildError, DeploymentError
+from shared import BuildError, DeploymentError, ProjectNotFoundError
+
+
+ProjectId = Annotated[str, Path(pattern=r"^[0-9a-f]{32}$")]
 
 
 def create_projects_router(project_service: ProjectService) -> APIRouter:
@@ -28,16 +33,27 @@ def create_projects_router(project_service: ProjectService) -> APIRouter:
                 detail=str(exc),
             ) from exc
 
-        if project.url is None or project.image is None:
-            raise RuntimeError("A completed project must have a URL and image.")
+        return ProjectResponse.from_project(project)
 
-        return ProjectResponse(
-            id=project.id,
-            name=project.name,
-            repository_url=project.repository_url,
-            status=project.status,
-            url=project.url,
-            image=project.image,
-        )
+    @router.get(
+        "/projects/{project_id}",
+        response_model=ProjectResponse,
+        responses={status.HTTP_404_NOT_FOUND: {"description": "Project not found"}},
+    )
+    def get_project_endpoint(project_id: ProjectId) -> ProjectResponse:
+        try:
+            project = project_service.get_project(project_id)
+        except ProjectNotFoundError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=str(exc),
+            ) from exc
+
+        return ProjectResponse.from_project(project)
 
     return router
+    
+
+
+
+

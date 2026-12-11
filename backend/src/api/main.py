@@ -4,6 +4,7 @@ from api.routes.projects import create_projects_router
 from application.project_service import ProjectService
 from infrastructure.build.service import BuildService
 from infrastructure.deployment import DeploymentService
+from infrastructure.persistence import InMemoryProjectRepository
 
 app = FastAPI(title="Orbit API")
 app.include_router(
@@ -11,6 +12,7 @@ app.include_router(
         ProjectService(
             builder=BuildService(),
             deployer=DeploymentService(),
+            repository=InMemoryProjectRepository(),
         )
     )
 )
