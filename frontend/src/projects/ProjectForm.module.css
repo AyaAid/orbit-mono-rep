@@ -1,0 +1,26 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px;
+}
+.form h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.error {
+  padding: 14px 16px;
+  border: 1px solid var(--status-failed);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--status-failed);
+}
+.divider {
+  height: 1px;
+  background: var(--bg-subtle);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}

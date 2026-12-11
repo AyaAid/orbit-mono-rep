@@ -1,14 +1,13 @@
 import { Fragment } from 'react';
-import iconCheck from '../assets/icon-check.svg';
-import iconCross from '../assets/icon-cross.svg';
 import dotPolling from '../assets/dot-polling.svg';
 import dotStopped from '../assets/dot-stopped.svg';
-import stepCurrent from '../assets/step-current.svg';
+import Card from '../components/ui/Card';
+import Step, { type StepState } from '../components/ui/Step';
+import { classNames } from '../components/ui/classNames';
 import type { Project, ProjectStatus } from '../types/project';
 import { DEPLOYMENT_STEPS, failedStep, isFinished } from './deployment';
 import { POLLING_INTERVAL_MS } from './useProject';
-
-type StepState = 'done' | 'current' | 'pending' | 'failed';
+import styles from './DeploymentProgress.module.css';
 
 const REFRESH_LABELS: Partial<Record<ProjectStatus, string>> = {
   READY: 'Terminé · actualisation arrêtée',
@@ -21,16 +20,6 @@ function stepState(index: number, reached: number, status: ProjectStatus): StepS
   return status === 'FAILED' ? 'failed' : 'current';
 }
 
-function StepIndicator({ state }: { state: StepState }) {
-  return (
-    <span className={`step-indicator step-indicator-${state}`}>
-      {state === 'done' && <img src={iconCheck} alt="" />}
-      {state === 'failed' && <img src={iconCross} alt="" />}
-      {state === 'current' && <img src={stepCurrent} alt="" />}
-    </span>
-  );
-}
-
 export default function DeploymentProgress({ project }: { project: Project }) {
   const currentStatus = project.status === 'FAILED' ? failedStep(project) : project.status;
   const reached = DEPLOYMENT_STEPS.findIndex((step) => step.status === currentStatus);
@@ -39,37 +28,35 @@ export default function DeploymentProgress({ project }: { project: Project }) {
     `Actualisation automatique toutes les ${POLLING_INTERVAL_MS / 1000} s`;
 
   return (
-    <section className="card progress">
-      <header className="progress-header">
+    <Card className={styles.progress}>
+      <header className={styles.header}>
         <h2>Progression du déploiement</h2>
         <p>
           <img src={isFinished(project.status) ? dotStopped : dotPolling} alt="" />
           {refreshLabel}
         </p>
       </header>
-      <ol className="stepper">
+      <ol className={styles.stepper}>
         {DEPLOYMENT_STEPS.map(({ status, caption, failure }, index) => {
           const state = stepState(index, reached, project.status);
           return (
             <Fragment key={status}>
               {index > 0 && (
                 <li
-                  className={index <= reached ? 'connector connector-done' : 'connector'}
+                  className={classNames(styles.connector, index <= reached && styles.connectorDone)}
                   aria-hidden="true"
                 />
               )}
-              <li
-                className={`step step-${state}`}
-                aria-current={index === reached ? 'step' : undefined}
-              >
-                <StepIndicator state={state} />
-                <span className="step-label">{status}</span>
-                <span className="step-caption">{state === 'failed' ? failure : caption}</span>
-              </li>
+              <Step
+                state={state}
+                label={status}
+                caption={state === 'failed' ? failure : caption}
+                isReached={index === reached}
+              />
             </Fragment>
           );
         })}
       </ol>
-    </section>
+    </Card>
   );
 }

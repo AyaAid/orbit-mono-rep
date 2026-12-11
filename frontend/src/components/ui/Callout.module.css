@@ -1,0 +1,9 @@
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--brand-primary-soft);
+  border-radius: 10px;
+  font-size: 13px;
+}

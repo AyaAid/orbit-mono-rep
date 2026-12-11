@@ -1,0 +1,52 @@
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 28px 32px 32px;
+}
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.header h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.header p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.stepper {
+  display: flex;
+  padding: 0;
+  list-style: none;
+}
+.connector {
+  flex: 1;
+  height: 2px;
+  margin-top: 17px;
+  background: var(--bg-subtle);
+  border-radius: 1px;
+}
+.connectorDone {
+  background: var(--status-ready);
+}
+
+@media (max-width: 800px) {
+  .progress {
+    padding: 20px 16px;
+  }
+  .stepper {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .connector {
+    display: none;
+  }
+}

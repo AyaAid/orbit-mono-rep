@@ -6,7 +6,7 @@ L'utilisateur saisit le nom du projet, l'URL de son dépôt Git et, s'il le souh
 
 **Adresse** : `/projects/new`
 
-**Fichiers** : `frontend/src/pages/NewProjectPage.tsx`, `frontend/src/projects/ProjectForm.tsx`, `frontend/src/projects/useCreateProject.ts`, `frontend/src/projects/validation.ts`, `frontend/src/components/TextField.tsx`, `frontend/src/components/PipelinePanel.tsx`, `frontend/src/components/StatusBadge.tsx`, `frontend/src/App.css`
+**Fichiers** : `frontend/src/pages/NewProjectPage.tsx`, `frontend/src/projects/ProjectForm.tsx`, `frontend/src/projects/useCreateProject.ts`, `frontend/src/projects/validation.ts`, `frontend/src/components/PipelinePanel.tsx` et les [composants partagés](./components.md)
 
 **Déroulement** : envoi du formulaire → `validateProjectForm` → `toCreateProjectRequest` → `api.createProject` → redirection vers `/projects/:id`.
 
@@ -83,15 +83,6 @@ La suite se passe sur la [page du projet](./project-detail.md).
 **Utilisée par** : `useCreateProject`.
 **Appelle** : rien.
 
-### `TextField(props)`
-**Fichier** : `frontend/src/components/TextField.tsx`
-**Rôle** : champ avec libellé et texte d'aide, remplacé par le message d'erreur.
-**Entrée** : `id`, `label`, `helper`, `error` facultatif et les attributs d'un `input`.
-**Sortie** : le champ, relié à son message pour les lecteurs d'écran.
-**Erreurs** : aucune.
-**Utilisée par** : `ProjectForm`.
-**Appelle** : rien.
-
 ### `PipelinePanel()`
 **Fichier** : `frontend/src/components/PipelinePanel.tsx`
 **Rôle** : explique les étapes qui suivent la création.
@@ -100,15 +91,6 @@ La suite se passe sur la [page du projet](./project-detail.md).
 **Erreurs** : aucune.
 **Utilisée par** : `NewProjectPage`.
 **Appelle** : `StatusBadge`.
-
-### `StatusBadge(props)`
-**Fichier** : `frontend/src/components/StatusBadge.tsx`
-**Rôle** : affiche un statut sous forme d'étiquette colorée.
-**Entrée** : `status` (`ProjectStatus`).
-**Sortie** : l'étiquette.
-**Erreurs** : aucune.
-**Utilisée par** : `PipelinePanel`, `ProjectPage`.
-**Appelle** : rien.
 
 ## Internal helpers
 

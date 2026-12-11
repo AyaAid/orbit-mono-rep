@@ -4,7 +4,7 @@
 
 La barre de navigation est présente sur toutes les pages. L'accueil présente la section « Projets » ; la liste des projets n'est pas encore développée.
 
-**Fichiers** : `frontend/index.html`, `frontend/src/main.tsx`, `frontend/src/App.tsx`, `frontend/src/App.css`, `frontend/src/pages/HomePage.tsx`, `frontend/src/components/TopBar.tsx`
+**Fichiers** : `frontend/index.html`, `frontend/src/main.tsx`, `frontend/src/App.tsx`, `frontend/src/App.css`, `frontend/src/pages/HomePage.tsx`, et les [composants partagés](./components.md), dont `TopBar`
 
 **Déroulement** : `frontend/index.html` charge `frontend/src/main.tsx`, qui affiche `App` dans un `BrowserRouter`. Aucun appel à l'API n'est fait sur l'accueil.
 
@@ -25,15 +25,6 @@ La barre de navigation est présente sur toutes les pages. L'accueil présente l
 **Erreurs** : une adresse inconnue redirige vers `/`.
 **Utilisée par** : `frontend/src/main.tsx`.
 **Appelle** : `TopBar`, `HomePage`, `NewProjectPage`, `ProjectPage`.
-
-### `TopBar()`
-**Fichier** : `frontend/src/components/TopBar.tsx`
-**Rôle** : navigation globale.
-**Entrée** : aucune.
-**Sortie** : le logo, les liens « Projets » et « Documentation » (dossier `docs/` du dépôt sur GitHub) et le bouton « Nouveau projet ».
-**Erreurs** : aucune.
-**Utilisée par** : `App`.
-**Appelle** : rien.
 
 ### `HomePage()`
 **Fichier** : `frontend/src/pages/HomePage.tsx`

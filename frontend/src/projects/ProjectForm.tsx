@@ -1,10 +1,12 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { Link } from 'react-router';
-import iconInfo from '../assets/icon-info.svg';
-import TextField from '../components/TextField';
+import Button from '../components/ui/Button';
+import Callout from '../components/ui/Callout';
+import Card from '../components/ui/Card';
+import TextField from '../components/ui/TextField';
 import type { ProjectField } from '../types/project';
 import { useCreateProject } from './useCreateProject';
 import type { ProjectFormValues } from './validation';
+import styles from './ProjectForm.module.css';
 
 const INITIAL_VALUES: ProjectFormValues = { name: '', repositoryUrl: '', port: '8000' };
 
@@ -25,10 +27,10 @@ export default function ProjectForm() {
   }
 
   return (
-    <form className="card form" onSubmit={handleSubmit} noValidate>
+    <Card as="form" className={styles.form} onSubmit={handleSubmit} noValidate>
       <h2>Informations du projet</h2>
       {formError && (
-        <p className="form-error" role="alert">
+        <p className={styles.error} role="alert">
           {formError}
         </p>
       )}
@@ -64,22 +66,19 @@ export default function ProjectForm() {
         readOnly={isSubmitting}
         onChange={handleChange('port', 'port')}
       />
-      <div className="callout">
-        <img src={iconInfo} alt="" />
-        <p>
-          Le dépôt doit contenir un Dockerfile à la racine. Sans lui, le projet passera en FAILED
-          dès l'étape de build.
-        </p>
-      </div>
-      <div className="divider" />
-      <div className="form-actions">
-        <Link className="button button-secondary" to="/">
+      <Callout>
+        Le dépôt doit contenir un Dockerfile à la racine. Sans lui, le projet passera en FAILED dès
+        l'étape de build.
+      </Callout>
+      <div className={styles.divider} />
+      <div className={styles.actions}>
+        <Button variant="secondary" to="/">
           Annuler
-        </Link>
-        <button className="button button-primary" type="submit" disabled={isSubmitting}>
+        </Button>
+        <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Création…' : 'Créer le projet'}
-        </button>
+        </Button>
       </div>
-    </form>
+    </Card>
   );
 }

@@ -1,0 +1,56 @@
+.step {
+  display: flex;
+  flex: 0 1 140px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: normal;
+  text-align: center;
+}
+.indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+}
+.done .indicator {
+  background: var(--status-ready);
+}
+.failed .indicator {
+  background: var(--status-failed);
+}
+.pending .indicator {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+}
+.label {
+  font-weight: 600;
+}
+.caption,
+.pending .label {
+  color: var(--text-muted);
+}
+.failed .label,
+.failed .caption {
+  color: var(--status-failed);
+}
+
+@media (max-width: 800px) {
+  .step {
+    display: grid;
+    flex: none;
+    grid-template-columns: 36px 1fr;
+    justify-items: start;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 0;
+    text-align: left;
+  }
+  .indicator {
+    grid-row: span 2;
+  }
+}

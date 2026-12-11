@@ -1,0 +1,32 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.field input {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font:
+    400 14px/normal Inter,
+    system-ui,
+    sans-serif;
+  color: var(--text-primary);
+}
+.field input[aria-invalid='true'] {
+  border: 1.5px solid var(--status-failed);
+}
+.helper,
+.error {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.error {
+  color: var(--status-failed);
+}

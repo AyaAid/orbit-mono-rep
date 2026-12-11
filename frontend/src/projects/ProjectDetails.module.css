@@ -1,0 +1,47 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 32px;
+}
+.details h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.details dl {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.row {
+  display: flex;
+  gap: 24px;
+  font-size: 13px;
+  line-height: normal;
+}
+.row dt {
+  flex-shrink: 0;
+  width: 160px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.row dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.empty dd {
+  color: var(--text-muted);
+}
+.monospace {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+@media (max-width: 800px) {
+  .details {
+    padding: 20px 16px;
+  }
+  .row {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

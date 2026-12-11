@@ -1,10 +1,12 @@
-import { Link } from 'react-router';
 import iconClock from '../assets/icon-clock.svg';
 import iconExternal from '../assets/icon-external.svg';
 import iconFailed from '../assets/icon-failed.svg';
 import iconSuccess from '../assets/icon-success.svg';
+import Button from '../components/ui/Button';
+import { classNames } from '../components/ui/classNames';
 import type { Project } from '../types/project';
 import { failedStep } from './deployment';
+import styles from './StatusPanel.module.css';
 
 function failureAdvice(error: string | null): string {
   if (error?.includes('Dockerfile')) {
@@ -15,9 +17,9 @@ function failureAdvice(error: string | null): string {
 
 function PendingPanel() {
   return (
-    <section className="status-panel status-panel-pending">
+    <section className={classNames(styles.panel, styles.pending)}>
       <img src={iconClock} alt="" />
-      <div className="status-panel-content">
+      <div className={styles.content}>
         <h2>Déploiement en cours</h2>
         <p>
           L'URL publique s'affichera ici dès que le projet sera READY. Tu peux quitter la page : le
@@ -30,21 +32,21 @@ function PendingPanel() {
 
 function ReadyPanel({ url }: { url: string | null }) {
   return (
-    <section className="status-panel status-panel-ready">
+    <section className={classNames(styles.panel, styles.ready)}>
       <img src={iconSuccess} alt="" />
-      <div className="status-panel-content">
+      <div className={styles.content}>
         <h2>Ton application est en ligne</h2>
         {url && (
-          <a className="public-url" href={url} target="_blank" rel="noreferrer">
+          <a className={styles.publicUrl} href={url} target="_blank" rel="noreferrer">
             <span>{url}</span>
             <img src={iconExternal} alt="" />
           </a>
         )}
       </div>
       {url && (
-        <a className="button button-primary" href={url} target="_blank" rel="noreferrer">
+        <Button href={url} target="_blank" rel="noreferrer">
           Ouvrir l'application
-        </a>
+        </Button>
       )}
     </section>
   );
@@ -58,20 +60,18 @@ function FailedPanel({ project }: { project: Project }) {
   }
 
   return (
-    <section className="status-panel status-panel-failed" role="alert">
+    <section className={classNames(styles.panel, styles.failed)} role="alert">
       <img src={iconFailed} alt="" />
-      <div className="status-panel-content">
+      <div className={styles.content}>
         <h2>Le déploiement a échoué à l'étape {failedStep(project)}</h2>
-        {error && <p className="error-message">{error}</p>}
-        <p className="failure-advice">{failureAdvice(error)}</p>
-        <div className="status-panel-actions">
-          <Link className="button button-primary" to="/projects/new">
-            Créer un nouveau projet
-          </Link>
+        {error && <p className={styles.errorMessage}>{error}</p>}
+        <p className={styles.advice}>{failureAdvice(error)}</p>
+        <div className={styles.actions}>
+          <Button to="/projects/new">Créer un nouveau projet</Button>
           {error && (
-            <button type="button" className="button button-secondary" onClick={copyError}>
+            <Button variant="secondary" onClick={copyError}>
               Copier l'erreur
-            </button>
+            </Button>
           )}
         </div>
       </div>

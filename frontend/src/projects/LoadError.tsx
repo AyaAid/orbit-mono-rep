@@ -1,4 +1,5 @@
-import iconAlert from '../assets/icon-alert.svg';
+import AlertBanner from '../components/ui/AlertBanner';
+import Button from '../components/ui/Button';
 
 export default function LoadError({
   httpStatus,
@@ -9,21 +10,19 @@ export default function LoadError({
 }) {
   const isUnreachable = httpStatus === null || httpStatus >= 500;
   return (
-    <section className="error-banner" role="alert">
-      <img src={iconAlert} alt="" />
-      <div>
-        <h1>
-          {isUnreachable ? "Impossible de joindre l'API Orbit" : "L'API Orbit a renvoyé une erreur"}
-        </h1>
-        <p>
-          {isUnreachable
-            ? "La plateforme ne répond pas. Vérifie qu'elle est démarrée (make up), puis réessaie."
-            : `Le projet n'a pas pu être chargé (erreur ${httpStatus}). Réessaie dans un instant.`}
-        </p>
-      </div>
-      <button type="button" className="button button-secondary" onClick={onRetry}>
-        Réessayer
-      </button>
-    </section>
+    <AlertBanner
+      title={
+        isUnreachable ? "Impossible de joindre l'API Orbit" : "L'API Orbit a renvoyé une erreur"
+      }
+      action={
+        <Button variant="secondary" onClick={onRetry}>
+          Réessayer
+        </Button>
+      }
+    >
+      {isUnreachable
+        ? "La plateforme ne répond pas. Vérifie qu'elle est démarrée (make up), puis réessaie."
+        : `Le projet n'a pas pu être chargé (erreur ${httpStatus}). Réessaie dans un instant.`}
+    </AlertBanner>
   );
 }

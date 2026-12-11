@@ -6,7 +6,7 @@ L'utilisateur suit le déploiement d'un projet : son statut, les étapes franchi
 
 **Adresse** : `/projects/:id`
 
-**Fichiers** : `frontend/src/pages/ProjectPage.tsx`, `frontend/src/projects/useProject.ts`, `frontend/src/projects/deployment.ts`, `frontend/src/projects/DeploymentProgress.tsx`, `frontend/src/projects/StatusPanel.tsx`, `frontend/src/projects/ProjectDetails.tsx`, `frontend/src/projects/ProjectNotFound.tsx`, `frontend/src/projects/LoadError.tsx`, `frontend/src/components/StatusBadge.tsx`, `frontend/src/App.css`
+**Fichiers** : `frontend/src/pages/ProjectPage.tsx`, `frontend/src/projects/useProject.ts`, `frontend/src/projects/deployment.ts`, `frontend/src/projects/DeploymentProgress.tsx`, `frontend/src/projects/StatusPanel.tsx`, `frontend/src/projects/ProjectDetails.tsx`, `frontend/src/projects/ProjectNotFound.tsx`, `frontend/src/projects/LoadError.tsx`, et les [composants partagés](./components.md)
 
 **Déroulement** : ouverture de la page → `useProject` → `api.getProject` (`GET /projects/{id}`) → affichage → nouvel appel 3 s plus tard tant que le déploiement n'est pas terminé.
 
@@ -76,7 +76,7 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 **Sortie** : la barre de progression.
 **Erreurs** : aucune.
 **Utilisée par** : `ProjectPage`.
-**Appelle** : `failedStep`, `isFinished`.
+**Appelle** : `failedStep`, `isFinished`, `Card`, `Step`.
 
 ### `StatusPanel(props)`
 **Fichier** : `frontend/src/projects/StatusPanel.tsx`
@@ -112,14 +112,13 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 **Sortie** : le message et le bouton « Réessayer ».
 **Erreurs** : aucune.
 **Utilisée par** : `ProjectPage`.
-**Appelle** : `onRetry`.
+**Appelle** : `AlertBanner`, `Button`, `onRetry`.
 
 ## Internal helpers
 
 - `load()` (`useProject.ts`) : demande le projet une fois et programme l'actualisation suivante.
 - `retry()` (`useProject.ts`) : relance le chargement après un échec.
 - `stepState(index, reached, status)` (`DeploymentProgress.tsx`) : état visuel d'une étape.
-- `StepIndicator(props)` (`DeploymentProgress.tsx`) : pastille d'une étape.
 - `PendingPanel()`, `ReadyPanel(props)`, `FailedPanel(props)` (`StatusPanel.tsx`) : les trois variantes de l'encart.
 - `failureAdvice(error)` (`StatusPanel.tsx`) : conseil affiché sous l'erreur.
 - `copyError()` (`StatusPanel.tsx`) : copie le message d'erreur.
