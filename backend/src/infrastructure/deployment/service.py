@@ -4,8 +4,10 @@ import socket
 import subprocess
 import time
 
+from application.errors import ProjectDeploymentError
 
-class DeploymentError(RuntimeError):
+
+class DeploymentError(ProjectDeploymentError):
     pass
 
 
@@ -95,7 +97,7 @@ class DeploymentService:
             "kubectl",
             "--context=minikube",
             "port-forward",
-            f"service/app",
+            "service/app",
             f"{local_port}:{port}",
             "--namespace",
             namespace,

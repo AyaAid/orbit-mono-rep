@@ -25,11 +25,25 @@ From the repository root, install the locked dependencies and start the API:
 
 ```shell
 uv sync
-uv run --directory src uvicorn main.main:app --reload
+uv run --directory src uvicorn api.main:app --reload
 ```
 
 Open <http://localhost:8000/docs> to explore and call the API. The root
 endpoint is available at <http://localhost:8000/>.
+
+## Backend structure
+
+The source is split into layers:
+
+- `api/` defines HTTP routes, Pydantic schemas, and application wiring.
+- `application/` coordinates project creation through builder/deployer
+  interfaces.
+- `domain/` contains the core project model.
+- `infrastructure/` implements Git cloning, image builds, and deployment.
+
+The API is the composition root: it injects infrastructure services into the
+application service. The application layer does not depend on FastAPI or
+infrastructure implementations.
 
 ## Deploy a project
 
