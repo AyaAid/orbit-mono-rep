@@ -5,7 +5,7 @@ from application.project_service import ProjectService
 from infrastructure.build.service import BuildService
 from infrastructure.deployment import DeploymentService
 
-app = FastAPI(title="Minikube POC")
+app = FastAPI(title="Orbit API")
 app.include_router(
     create_projects_router(
         ProjectService(
@@ -18,4 +18,4 @@ app.include_router(
 
 @app.get("/")
 async def root() -> dict[str, str]:
-    return {"message": "Minikube POC API"}
+    return {"message": "Orbit API"}

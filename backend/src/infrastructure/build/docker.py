@@ -1,10 +1,10 @@
 import subprocess
 from pathlib import Path
 
-from application.errors import ProjectBuildError
+from shared import BuildError
 
 
-class ImageBuildError(ProjectBuildError):
+class ImageBuildError(BuildError):
     pass
 
 
@@ -16,8 +16,7 @@ def build_image(repository_directory: Path, image: str) -> None:
     try:
         result = subprocess.run(
             [
-                "minikube",
-                "image",
+                "docker",
                 "build",
                 "--tag",
                 image,
@@ -29,11 +28,9 @@ def build_image(repository_directory: Path, image: str) -> None:
             check=False,
         )
     except FileNotFoundError as exc:
-        raise ImageBuildError(
-            "Minikube is not installed or is not available on PATH."
-        ) from exc
+        raise ImageBuildError("Docker is not installed or is not available on PATH.") from exc
     except subprocess.TimeoutExpired as exc:
-        raise ImageBuildError("The image build exceeded the 900-second time limit.") from exc
+        raise ImageBuildError("Docker image build exceeded the 900-second time limit.") from exc
     if result.returncode:
         detail = result.stderr.strip() or result.stdout.strip()
-        raise ImageBuildError(f"Minikube image build failed: {detail}")
+        raise ImageBuildError(f"Docker image build failed: {detail}")

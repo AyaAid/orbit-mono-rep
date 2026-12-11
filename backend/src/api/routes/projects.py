@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, status
 
 from api.schemas.projects import CreateProjectRequest, ProjectResponse
-from application.errors import ProjectCreationError
 from application.project_service import ProjectService
+from shared import BuildError, DeploymentError
 
 
 def create_projects_router(project_service: ProjectService) -> APIRouter:
@@ -22,17 +22,20 @@ def create_projects_router(project_service: ProjectService) -> APIRouter:
                 repository_url=request.repository_url,
                 port=request.port,
             )
-        except ProjectCreationError as exc:
+        except (BuildError, DeploymentError) as exc:
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail=str(exc),
             ) from exc
 
+        if project.url is None or project.image is None:
+            raise RuntimeError("A completed project must have a URL and image.")
+
         return ProjectResponse(
             id=project.id,
             name=project.name,
             repository_url=project.repository_url,
-            status="READY",
+            status=project.status,
             url=project.url,
             image=project.image,
         )

@@ -1,10 +1,10 @@
 import subprocess
 from pathlib import Path
 
-from application.errors import ProjectBuildError
+from shared import BuildError
 
 
-class GitCloneError(ProjectBuildError):
+class GitCloneError(BuildError):
     pass
 
 
