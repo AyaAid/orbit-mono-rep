@@ -4,8 +4,10 @@ import socket
 import subprocess
 import time
 
+from application.errors import ProjectDeploymentError
 
-class DeploymentError(RuntimeError):
+
+class DeploymentError(ProjectDeploymentError):
     pass
 
 
