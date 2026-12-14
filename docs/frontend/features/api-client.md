@@ -4,23 +4,23 @@
 
 Le client API permet de créer un projet à partir d'un dépôt Git et de consulter son état. Le [formulaire de création](./project-creation.md) l'utilise.
 
-**Fichiers** : `frontend/src/api/client.ts`, `frontend/src/api/http.ts`, `frontend/src/api/mock.ts`, `frontend/src/api/errors.ts`, `frontend/src/types/project.ts`, `frontend/src/vite-env.d.ts`, `frontend/vite.config.ts`
+**Fichiers** : `frontend/src/api/client.ts`, `frontend/src/api/http.ts`, `frontend/src/api/mock.ts`, `frontend/src/api/errors.ts`, `frontend/src/types/instance.ts`, `frontend/src/vite-env.d.ts`, `frontend/vite.config.ts`
 
-**Déroulement** : action de l'utilisateur → `api.createProject` ou `api.getProject` → selon `VITE_USE_MOCK`, soit le mock, soit une requête vers `/api/...` relayée au backend par le proxy Vite.
+**Déroulement** : action de l'utilisateur → `api.createInstance` ou `api.getInstance` → selon `VITE_USE_MOCK`, soit le mock, soit une requête vers `/api/...` relayée au backend par le proxy Vite.
 
 Le reste de l'application importe uniquement `api` et `ApiError` depuis `frontend/src/api/client.ts`.
 
 ## Types
 
-Les types sont définis dans `frontend/src/types/project.ts` et suivent le [contrat de l'API](../../contract/index.md).
+Les types sont définis dans `frontend/src/types/instance.ts` et suivent le [contrat de l'API](../../contract/index.md).
 
 | Type | Usage |
 |---|---|
-| `ProjectStatus` | `QUEUED`, `BUILDING`, `DEPLOYING`, `STARTING`, `READY` ou `FAILED` |
-| `Project` | projet renvoyé par l'API |
-| `CreateProjectRequest` | données envoyées à la création, `port` étant facultatif |
-| `ProjectsApi` | les deux fonctions communes aux appels réels et au mock |
-| `FieldErrors` | un message par champ de `CreateProjectRequest` (`ProjectField`) |
+| `InstanceStatus` | `QUEUED`, `BUILDING`, `DEPLOYING`, `STARTING`, `READY` ou `FAILED` |
+| `Instance` | instance renvoyée par l'API, avec `environment_id` et `project_id` (le projet logique auquel elle appartient) |
+| `CreateInstanceRequest` | données envoyées à la création, `port` étant facultatif |
+| `InstancesApi` | les deux fonctions communes aux appels réels et au mock |
+| `FieldErrors` | un message par champ de `CreateInstanceRequest` (`InstanceField`) |
 
 ## Mode mock
 
@@ -38,45 +38,45 @@ Activé par `VITE_USE_MOCK=true`. Le statut avance d'une étape toutes les 3 sec
 
 ## Limites actuelles du backend
 
-Le client conserve les chemins historiques `POST /projects` et `GET /projects/{id}` ; le backend les maintient comme alias dépréciés des routes canoniques `/instances`. `POST /projects` attend la fin du déploiement et répond 502 en cas d'échec. `GET /projects/{id}` renvoie l'état courant de l'instance, avec 404 si l'identifiant est inconnu et 422 s'il est mal formé. Les instances sont persistées par le backend dans PostgreSQL : elles survivent à son redémarrage.
+Le client appelle les routes canoniques `POST /instances` et `GET /instances/{id}`, et non plus les alias `/projects` que le backend garde seulement comme dépréciés. `POST /instances` attend la fin du déploiement et répond 502 en cas d'échec. `GET /instances/{id}` renvoie l'état courant de l'instance, avec 404 si l'identifiant est inconnu et 422 s'il est mal formé. Les instances sont persistées par le backend dans PostgreSQL : elles survivent à son redémarrage.
 
 ## Fonctions
 
-### `httpApi.createProject(request)`
+### `httpApi.createInstance(request)`
 **Fichier** : `frontend/src/api/http.ts`
 **Rôle** : demande au backend de créer un projet, ce qui lance son déploiement.
-**Entrée** : `request`, de type `CreateProjectRequest`.
-**Sortie** : une promesse de `Project`.
+**Entrée** : `request`, de type `CreateInstanceRequest`.
+**Sortie** : une promesse d'`Instance`.
 **Erreurs** : `ApiError` si la réponse HTTP n'est pas un succès (par exemple 400, 422, 500 ou 502) ; `TypeError` si le réseau échoue ; `SyntaxError` si une réponse réussie n'est pas du JSON.
 **Utilisée par** : `useCreateProject`, via `api` quand `VITE_USE_MOCK` n'est pas `true`.
-**Appelle** : `requestProject`, `POST /projects`.
+**Appelle** : `requestInstance`, `POST /instances`.
 
-### `httpApi.getProject(id)`
+### `httpApi.getInstance(id)`
 **Fichier** : `frontend/src/api/http.ts`
 **Rôle** : récupère l'état courant d'un projet, pour suivre son déploiement.
 **Entrée** : `id` (`string`), encodé avant d'être placé dans l'URL.
-**Sortie** : une promesse de `Project`.
+**Sortie** : une promesse d'`Instance`.
 **Erreurs** : `ApiError` si la réponse HTTP n'est pas un succès (404 si le projet n'existe pas, 500) ; `TypeError` si le réseau échoue ; `SyntaxError` si une réponse réussie n'est pas du JSON.
 **Utilisée par** : `useProject`, via `api` quand `VITE_USE_MOCK` n'est pas `true`.
-**Appelle** : `requestProject`, `GET /projects/{id}`.
+**Appelle** : `requestInstance`, `GET /instances/{id}`.
 
-### `mockApi.createProject(request)`
+### `mockApi.createInstance(request)`
 **Fichier** : `frontend/src/api/mock.ts`
 **Rôle** : simule la création d’un projet, pour développer sans backend.
-**Entrée** : `request`, de type `CreateProjectRequest`.
-**Sortie** : une promesse de `Project` au statut `QUEUED`.
+**Entrée** : `request`, de type `CreateInstanceRequest`.
+**Sortie** : une promesse d'`Instance` au statut `QUEUED`.
 **Erreurs** : `ApiError` 422 ou 400 pour les valeurs déclencheuses ; aucune autre validation.
 **Utilisée par** : `useCreateProject`, via `api` quand `VITE_USE_MOCK` vaut `true`.
-**Appelle** : `rejectSimulatedInvalidRequest`, `toProject`, mémoire du navigateur.
+**Appelle** : `rejectSimulatedInvalidRequest`, `toInstance`, mémoire du navigateur.
 
-### `mockApi.getProject(id)`
+### `mockApi.getInstance(id)`
 **Fichier** : `frontend/src/api/mock.ts`
 **Rôle** : renvoie l'état simulé d'un projet à l'instant de l'appel.
 **Entrée** : `id` (`string`).
-**Sortie** : une promesse de `Project`.
+**Sortie** : une promesse d'`Instance`.
 **Erreurs** : `ApiError` 404 si l’identifiant est inconnu.
 **Utilisée par** : `useProject`, via `api` quand `VITE_USE_MOCK` vaut `true`.
-**Appelle** : `toProject`, mémoire du navigateur.
+**Appelle** : `toInstance`, mémoire du navigateur.
 
 ### `new ApiError(status, message, fieldErrors)`
 **Fichier** : `frontend/src/api/errors.ts`
@@ -98,10 +98,10 @@ Le client conserve les chemins historiques `POST /projects` et `GET /projects/{i
 
 ## Internal helpers
 
-- `requestProject(path, init)` (`http.ts`) : appelle `request` et met `error` à `null` quand le backend ne l'envoie pas.
+- `requestInstance(path, init)` (`http.ts`) : appelle `request` et met `error` à `null` quand le backend ne l'envoie pas.
 - `request(path, init)` (`http.ts`) : appelle `/api` suivi de `path` en JSON et lève l'`ApiError` construite par `toApiError` si la réponse n'est pas un succès.
 - `currentStatus(stored)` (`mock.ts`) : calcule le statut atteint d'après le temps écoulé depuis la création.
-- `toProject(id, stored)` (`mock.ts`) : construit le `Project` renvoyé par le mock.
+- `toInstance(id, stored)` (`mock.ts`) : construit l'`Instance` renvoyé par le mock.
 - `rejectSimulatedInvalidRequest(request)` (`mock.ts`) : lève les erreurs 422 et 400 simulées.
 - `readDetail(body)`, `isValidationDetail(entry)`, `fieldErrorsFromList(details)`, `fieldErrorsFromText(message)` (`errors.ts`) : lisent `detail`, le vérifient et le rattachent aux champs.
 - `readText(body, fallbackMessage)`, `isJson(body)` (`errors.ts`) : message tiré d'un corps en texte brut.

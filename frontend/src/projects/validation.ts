@@ -1,4 +1,4 @@
-import type { CreateProjectRequest, FieldErrors } from '../types/project';
+import type { CreateInstanceRequest, FieldErrors } from '../types/instance';
 
 export interface ProjectFormValues {
   name: string;
@@ -44,7 +44,7 @@ export function validateProjectForm({ name, repositoryUrl, port }: ProjectFormVa
   return Object.fromEntries(Object.entries(errors).filter(([, message]) => message));
 }
 
-export function toCreateProjectRequest(values: ProjectFormValues): CreateProjectRequest {
+export function toCreateInstanceRequest(values: ProjectFormValues): CreateInstanceRequest {
   const port = values.port.trim();
   return {
     name: values.name,

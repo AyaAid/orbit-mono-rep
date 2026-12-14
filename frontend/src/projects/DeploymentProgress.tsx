@@ -4,23 +4,23 @@ import dotStopped from '../assets/dot-stopped.svg';
 import Card from '../components/ui/Card';
 import Step, { type StepState } from '../components/ui/Step';
 import { classNames } from '../components/ui/classNames';
-import type { Project, ProjectStatus } from '../types/project';
+import type { Instance, InstanceStatus } from '../types/instance';
 import { DEPLOYMENT_STEPS, failedStep, isFinished } from './deployment';
 import { POLLING_INTERVAL_MS } from './useProject';
 import styles from './DeploymentProgress.module.css';
 
-const REFRESH_LABELS: Partial<Record<ProjectStatus, string>> = {
+const REFRESH_LABELS: Partial<Record<InstanceStatus, string>> = {
   READY: 'Terminé · actualisation arrêtée',
   FAILED: 'Arrêté · actualisation arrêtée',
 };
 
-function stepState(index: number, reached: number, status: ProjectStatus): StepState {
+function stepState(index: number, reached: number, status: InstanceStatus): StepState {
   if (index < reached || status === 'READY') return 'done';
   if (index > reached) return 'pending';
   return status === 'FAILED' ? 'failed' : 'current';
 }
 
-export default function DeploymentProgress({ project }: { project: Project }) {
+export default function DeploymentProgress({ project }: { project: Instance }) {
   const currentStatus = project.status === 'FAILED' ? failedStep(project) : project.status;
   const reached = DEPLOYMENT_STEPS.findIndex((step) => step.status === currentStatus);
   const refreshLabel =

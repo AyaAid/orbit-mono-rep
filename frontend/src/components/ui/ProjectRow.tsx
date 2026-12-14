@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import iconChevron from '../../assets/icon-chevron-right.svg';
-import type { ProjectStatus } from '../../types/project';
+import type { InstanceStatus } from '../../types/instance';
 import StatusBadge from './StatusBadge';
 import styles from './ProjectRow.module.css';
 
@@ -8,7 +8,7 @@ interface ProjectRowProps {
   to: string;
   name: string;
   repositoryUrl: string;
-  status: ProjectStatus;
+  status: InstanceStatus;
   date: string;
 }
 

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api, ApiError } from '../api/client';
-import type { FieldErrors, ProjectField } from '../types/project';
-import { toCreateProjectRequest, validateProjectForm, type ProjectFormValues } from './validation';
+import type { FieldErrors, InstanceField } from '../types/instance';
+import { toCreateInstanceRequest, validateProjectForm, type ProjectFormValues } from './validation';
 
 function toFormError(error: unknown): string {
   if (!(error instanceof ApiError)) {
@@ -35,7 +35,7 @@ export function useCreateProject() {
 
     setIsSubmitting(true);
     try {
-      const project = await api.createProject(toCreateProjectRequest(values));
+      const project = await api.createInstance(toCreateInstanceRequest(values));
       if (isMounted.current) navigate(`/projects/${encodeURIComponent(project.id)}`);
     } catch (error) {
       const apiFieldErrors = error instanceof ApiError ? error.fieldErrors : {};
@@ -45,7 +45,7 @@ export function useCreateProject() {
     }
   }
 
-  function clearFieldError(field: ProjectField): void {
+  function clearFieldError(field: InstanceField): void {
     setFormError(null);
     setFieldErrors((errors) => ({ ...errors, [field]: undefined }));
   }
