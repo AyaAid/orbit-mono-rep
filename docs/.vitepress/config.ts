@@ -38,6 +38,7 @@ export default defineConfig({
           { text: 'Accueil et navigation', link: '/frontend/features/home' },
           { text: 'Création de projet', link: '/frontend/features/project-creation' },
           { text: 'Page d\'un projet', link: '/frontend/features/project-detail' },
+          { text: 'Composants', link: '/frontend/features/components' },
           { text: 'Client API', link: '/frontend/features/api-client' },
         ],
       },

@@ -1,0 +1,10 @@
+.breadcrumb {
+  display: flex;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.breadcrumb a {
+  font-weight: 500;
+  color: var(--brand-primary);
+}

@@ -1,0 +1,35 @@
+.notFound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  gap: 14px;
+  max-width: 100%;
+  margin-top: 80px;
+  padding: 56px 64px;
+  text-align: center;
+}
+.code {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--brand-primary);
+}
+.notFound h1 {
+  font-size: 22px;
+  font-weight: 600;
+}
+.message {
+  max-width: 460px;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+.back {
+  margin-top: 22px;
+}
+
+@media (max-width: 800px) {
+  .notFound {
+    padding: 40px 24px;
+  }
+}

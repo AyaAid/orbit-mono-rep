@@ -1,0 +1,25 @@
+.button {
+  display: inline-flex;
+  justify-content: center;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  font:
+    600 14px/normal Inter,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.primary {
+  background: var(--brand-primary);
+  color: var(--text-inverse);
+}
+.secondary {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

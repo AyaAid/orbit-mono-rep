@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router';
-import TopBar from './components/TopBar';
+import TopBar from './components/ui/TopBar';
 import HomePage from './pages/HomePage';
 import NewProjectPage from './pages/NewProjectPage';
 import ProjectPage from './pages/ProjectPage';
