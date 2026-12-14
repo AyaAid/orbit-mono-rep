@@ -7,8 +7,9 @@ flow, not a specification for planned PaaS features.
 The backend clones a Git repository, builds its root-level `Dockerfile` into
 the local Docker engine, loads that image into Minikube, deploys one container,
 waits for its rollout, and returns a local URL through `kubectl port-forward`.
-It does not currently use a registry, PostgreSQL, Ingress, persistent project
-storage, or asynchronous project processing.
+It does not currently use a registry, PostgreSQL, Ingress, or asynchronous
+project processing. Project state is kept in memory by the API process, so it
+is lost when the API restarts.
 
 ## Architecture and responsibilities
 
@@ -17,21 +18,23 @@ api/main.py
   └── API routes and dependency wiring
         └── application/ProjectService (workflow and status owner)
               ├── infrastructure/build/BuildService
-              └── infrastructure/deployment/DeploymentService
+              ├── infrastructure/deployment/DeploymentService
+              └── infrastructure/persistence/InMemoryProjectRepository
 
 shared/
   ├── Project, BuildResult, DeploymentResult
   ├── ProjectStatus
-  └── BuildError, DeploymentError
+  └── BuildError, DeploymentError, ProjectNotFoundError
 ```
 
 | Layer | Responsibility |
 | --- | --- |
 | `api/` | FastAPI application, request/response schemas, HTTP error mapping |
-| `application/` | Orchestrate project creation through builder/deployer protocols |
+| `application/` | Orchestrate project creation and lookup through builder/deployer/repository protocols |
 | `shared/` | Canonical models, status enum, and cross-layer exceptions |
 | `infrastructure/build/` | Clone repositories and build local Docker images |
 | `infrastructure/deployment/` | Load images into Minikube and manage Kubernetes resources |
+| `infrastructure/persistence/` | Store project state (in memory until PostgreSQL is added) |
 
 `api/main.py` is the composition root. `ProjectService` owns the workflow and is
 the only component that changes `Project.status`. Infrastructure services
@@ -41,8 +44,8 @@ from application or infrastructure layers.
 ## Shared models and statuses
 
 `Project` contains `id`, `name`, `repository_url`, and `port`, plus mutable
-workflow fields: `status`, `url`, and `image`. New projects start with status
-`QUEUED`; `url` and `image` are initially `None`.
+workflow fields: `status`, `url`, `image`, and `error`. New projects start with
+status `QUEUED`; `url`, `image`, and `error` are initially `None`.
 
 `BuildResult` contains the built image reference. `DeploymentResult` contains
 the URL returned after the application is ready.
@@ -70,6 +73,11 @@ class ProjectBuilder(Protocol):
 class ProjectDeployer(Protocol):
     def apply(self, project: Project, build_result: BuildResult) -> None: ...
     def wait_until_ready(self, project: Project) -> DeploymentResult: ...
+
+
+class ProjectRepository(Protocol):
+    def get(self, project_id: str) -> Project | None: ...
+    def save(self, project: Project) -> None: ...
 ```
 
 The infrastructure implementations provide those operations:
@@ -82,17 +90,30 @@ class BuildService:
 class DeploymentService:
     def apply(self, project: Project, build_result: BuildResult) -> None: ...
     def wait_until_ready(self, project: Project) -> DeploymentResult: ...
+
+
+class InMemoryProjectRepository:
+    def get(self, project_id: str) -> Project | None: ...
+    def save(self, project: Project) -> None: ...
 ```
 
 Only `ProjectService` writes `project.status`. It creates a project as
 `QUEUED`, then sets `BUILDING` before building, `DEPLOYING` before applying
 Kubernetes resources, `STARTING` before waiting for readiness, and `READY` on
-success. On a handled `BuildError` or `DeploymentError`, it sets `FAILED` and
-re-raises the exception.
+success. On a handled `BuildError` or `DeploymentError`, it stores the error
+message in `project.error`, sets `FAILED` and re-raises the exception.
+Credentials in URLs (`scheme://user:secret@host`) are replaced with
+`scheme://***@host` before the message is stored.
 
-The request is synchronous, so these intermediate statuses are not exposed as
-an asynchronous progress API. There is no project persistence or
-`GET /projects/{project_id}` endpoint.
+`ProjectService` saves the project through its `ProjectRepository` at creation
+and after every status change, so the stored state always matches the latest
+status. `get_project(project_id)` reads it back and raises
+`ProjectNotFoundError` when the repository has no project with that id.
+
+The current implementation, `InMemoryProjectRepository`, stores copies of the
+projects in process memory: a change is visible only after `save()`. A
+PostgreSQL implementation will replace it in `api/main.py` without changing
+the service or the routes.
 
 ## Build contract and errors
 
@@ -182,7 +203,8 @@ and responds with HTTP `201 Created`:
   "repository_url": "https://github.com/user/demo",
   "status": "READY",
   "url": "http://localhost:49152",
-  "image": "orbit-project:a1b2c3d4e5f6478899aabbccddeeff00"
+  "image": "orbit-project:a1b2c3d4e5f6478899aabbccddeeff00",
+  "error": null
 }
 ```
 
@@ -191,6 +213,34 @@ errors are returned by FastAPI as HTTP `422`. A `BuildError` or
 `DeploymentError` is returned as HTTP `502 Bad Gateway`, with its message in
 `detail`; unexpected exceptions are not converted into success-shaped
 responses.
+
+### `GET /projects/{project_id}`
+
+Returns the current state of a project, as stored by the repository. The
+response uses the same `ProjectResponse` model as `POST /projects`:
+
+```json
+{
+  "id": "a1b2c3d4e5f6478899aabbccddeeff00",
+  "name": "demo",
+  "repository_url": "https://github.com/user/demo",
+  "status": "FAILED",
+  "url": null,
+  "image": null,
+  "error": "docker build failed"
+}
+```
+
+`url` and `image` are `null` until the matching stage has completed; `error`
+is `null` unless the status is `FAILED`. `ProjectResponse` lists every public
+field explicitly: internal values such as the container port, passwords or
+`DATABASE_URL` are never returned.
+
+| Status | When |
+| --- | --- |
+| `200 OK` | The project exists |
+| `404 Not Found` | The id is well formed but unknown: `{"detail": "Project <id> not found"}` |
+| `422 Unprocessable Entity` | The id is not 32 lowercase hexadecimal characters (the `uuid4().hex` format) |
 
 ### `GET /`
 
@@ -212,5 +262,6 @@ Docker driver before creating projects.
 The current implementation is a local synchronous proof of concept. It
 supports a single container per project and assumes the repository's root
 `Dockerfile` listens on the supplied port. It does not create PostgreSQL
-instances, Ingresses, registry images, or persistent project records; those
-features are outside this contract.
+instances, Ingresses, or registry images; those features are outside this
+contract. Project records live only in the API process memory until the
+PostgreSQL repository is added.

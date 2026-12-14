@@ -38,7 +38,7 @@ Activé par `VITE_USE_MOCK=true`. Le statut avance d'une étape toutes les 3 sec
 
 ## Limites actuelles du backend
 
-Le backend n'applique pas encore tout le contrat : `POST /projects` attend la fin du déploiement et ne renvoie que le statut `READY`, sans champ `error`, et répond 502 en cas d'échec. `GET /projects/{id}` n'existe pas encore.
+Le backend n'applique pas encore tout le contrat : `POST /projects` attend la fin du déploiement et répond 502 en cas d'échec. `GET /projects/{id}` renvoie l'état courant du projet, avec 404 si l'identifiant est inconnu et 422 s'il est mal formé. Les projets sont gardés en mémoire par le backend : ils disparaissent quand il redémarre.
 
 ## Fonctions
 
