@@ -1,3 +1,3 @@
-from infrastructure.persistence.memory import InMemoryProjectRepository
+from infrastructure.persistence.memory import InMemoryInstanceRepository
 
-__all__ = ["InMemoryProjectRepository"]
+__all__ = ["InMemoryInstanceRepository"]

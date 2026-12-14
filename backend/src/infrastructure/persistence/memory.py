@@ -1,19 +1,19 @@
 from dataclasses import replace
 from threading import Lock
 
-from shared import Project
+from shared import Instance
 
 
-class InMemoryProjectRepository:
+class InMemoryInstanceRepository:
     def __init__(self) -> None:
-        self._projects: dict[str, Project] = {}
+        self._instances: dict[str, Instance] = {}
         self._lock = Lock()
 
-    def get(self, project_id: str) -> Project | None:
+    def get(self, instance_id: str) -> Instance | None:
         with self._lock:
-            project = self._projects.get(project_id)
-            return replace(project) if project is not None else None
+            instance = self._instances.get(instance_id)
+            return replace(instance) if instance is not None else None
 
-    def save(self, project: Project) -> None:
+    def save(self, instance: Instance) -> None:
         with self._lock:
-            self._projects[project.id] = replace(project)
+            self._instances[instance.id] = replace(instance)

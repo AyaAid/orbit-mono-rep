@@ -1,9 +1,11 @@
-from shared.errors import BuildError, DeploymentError, ProjectNotFoundError
+from shared.errors import BuildError, DeploymentError, InstanceNotFoundError
 from shared.models import (
     BuildResult,
     DeploymentResult,
+    Environment,
+    Instance,
+    InstanceStatus,
     Project,
-    ProjectStatus,
 )
 
 __all__ = [
@@ -11,7 +13,9 @@ __all__ = [
     "BuildResult",
     "DeploymentError",
     "DeploymentResult",
+    "Environment",
+    "Instance",
+    "InstanceNotFoundError",
+    "InstanceStatus",
     "Project",
-    "ProjectNotFoundError",
-    "ProjectStatus",
 ]
