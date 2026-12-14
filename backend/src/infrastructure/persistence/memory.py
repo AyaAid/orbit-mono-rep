@@ -1,7 +1,8 @@
+from copy import deepcopy
 from dataclasses import replace
 from threading import Lock
 
-from shared import Instance
+from shared import Instance, Project
 
 
 class InMemoryInstanceRepository:
@@ -17,3 +18,26 @@ class InMemoryInstanceRepository:
     def save(self, instance: Instance) -> None:
         with self._lock:
             self._instances[instance.id] = replace(instance)
+
+
+class InMemoryProjectRepository:
+    def __init__(self) -> None:
+        self._projects: dict[str, Project] = {}
+        self._lock = Lock()
+
+    def get(self, project_id: str) -> Project | None:
+        with self._lock:
+            project = self._projects.get(project_id)
+            return deepcopy(project) if project is not None else None
+
+    def save(self, project: Project) -> None:
+        with self._lock:
+            self._projects[project.id] = deepcopy(project)
+
+    def get_by_environment(self, environment_id: str) -> Project | None:
+        with self._lock:
+            for project in self._projects.values():
+                for environment in project.environments:
+                    if environment.id == environment_id:
+                        return deepcopy(project)
+        return None

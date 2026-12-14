@@ -2,7 +2,10 @@ import unittest
 from dataclasses import replace
 
 from application.instance_service import InstanceService
-from infrastructure.persistence import InMemoryInstanceRepository
+from infrastructure.persistence import (
+    InMemoryInstanceRepository,
+    InMemoryProjectRepository,
+)
 from shared import (
     BuildError,
     BuildResult,
@@ -54,7 +57,12 @@ class RecordingRepository(InMemoryInstanceRepository):
 class InstanceServiceStorageTests(unittest.TestCase):
     def test_create_instance_saves_every_status(self) -> None:
         repository = RecordingRepository()
-        service = InstanceService(FakeBuilder(), FakeDeployer(), repository)
+        service = InstanceService(
+            FakeBuilder(),
+            FakeDeployer(),
+            repository,
+            projects=InMemoryProjectRepository(),
+        )
 
         instance = service.create_instance(
             name="demo",
@@ -76,7 +84,12 @@ class InstanceServiceStorageTests(unittest.TestCase):
 
     def test_failed_instance_is_saved_with_its_error(self) -> None:
         repository = RecordingRepository()
-        service = InstanceService(FailingBuilder(), FakeDeployer(), repository)
+        service = InstanceService(
+            FailingBuilder(),
+            FakeDeployer(),
+            repository,
+            projects=InMemoryProjectRepository(),
+        )
 
         with self.assertRaises(BuildError):
             service.create_instance(
@@ -102,7 +115,12 @@ class InstanceServiceStorageTests(unittest.TestCase):
                 environment_id="main",
             )
         )
-        service = InstanceService(FakeBuilder(), FakeDeployer(), repository)
+        service = InstanceService(
+            FakeBuilder(),
+            FakeDeployer(),
+            repository,
+            projects=InMemoryProjectRepository(),
+        )
 
         self.assertEqual(service.get_instance(INSTANCE_ID).name, "demo")
 
@@ -111,6 +129,7 @@ class InstanceServiceStorageTests(unittest.TestCase):
             FakeBuilder(),
             FakeDeployer(),
             InMemoryInstanceRepository(),
+            projects=InMemoryProjectRepository(),
         )
 
         with self.assertRaises(InstanceNotFoundError) as context:
@@ -134,6 +153,7 @@ class InstanceServiceStorageTests(unittest.TestCase):
                     LeakingBuilder(message),
                     FakeDeployer(),
                     repository,
+                    projects=InMemoryProjectRepository(),
                 )
 
                 with self.assertRaises(BuildError):

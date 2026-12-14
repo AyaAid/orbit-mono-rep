@@ -7,6 +7,7 @@ from shared.models import (
     InstanceStatus,
     Project,
 )
+from shared.redaction import redact_secrets
 
 __all__ = [
     "BuildError",
@@ -18,4 +19,5 @@ __all__ = [
     "InstanceNotFoundError",
     "InstanceStatus",
     "Project",
+    "redact_secrets",
 ]

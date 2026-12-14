@@ -41,7 +41,7 @@ def create_instances_router(instance_service: InstanceService) -> APIRouter:
 
         return InstanceResponse.from_instance(
             instance,
-            project_id=instance_service.default_project.id,
+            project_id=instance_service.project_id_of(instance),
         )
 
     @router.get(
@@ -66,7 +66,7 @@ def create_instances_router(instance_service: InstanceService) -> APIRouter:
 
         return InstanceResponse.from_instance(
             instance,
-            project_id=instance_service.default_project.id,
+            project_id=instance_service.project_id_of(instance),
         )
 
     return router

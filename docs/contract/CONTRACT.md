@@ -7,7 +7,8 @@ specification for planned PaaS features.
 The backend clones a Git repository, builds its root-level `Dockerfile` into a
 local Docker image, loads that image into Minikube, deploys one container,
 waits for its rollout, and returns a local URL through `kubectl port-forward`.
-Project and instance state is held in memory and is lost when the API restarts.
+Project, environment, and instance state is stored in PostgreSQL and survives
+API restarts.
 
 ## Domain model
 
@@ -21,9 +22,11 @@ Project (1) -> (N) Environment (1) -> (N) Instance
 - `Instance` is a deployed application. It carries the former deployment
   project's repository, port, image, URL, status, and error fields, plus its
   `environment_id`.
-- The application starts with one in-memory project named and identified as
-  `default`. Its `main` environment is the destination for instances created
-  through the current API.
+- At startup, the application loads the project identified as `default` from
+  the database, or creates and saves it with its `main` environment on the
+  first start. The IDs therefore stay the same across restarts. This `main`
+  environment is the destination for instances created through the current
+  API.
 
 `InstanceStatus` contains exactly these string values:
 
@@ -47,13 +50,59 @@ api/main.py
         └── application/InstanceService
               ├── infrastructure/build/BuildService
               ├── infrastructure/deployment/DeploymentService
-              └── infrastructure/persistence/InMemoryInstanceRepository
+              ├── infrastructure/persistence/PostgresInstanceRepository
+              └── infrastructure/persistence/PostgresProjectRepository
 
 shared/
   ├── Project, Environment, Instance, BuildResult, DeploymentResult
   ├── InstanceStatus
-  └── BuildError, DeploymentError, InstanceNotFoundError
+  ├── BuildError, DeploymentError, InstanceNotFoundError
+  └── redact_secrets
 ```
+
+`api/main.py` is the composition root. At startup it reads `DATABASE_URL`
+(`api/settings.py`), opens one shared connection pool, creates the database
+tables if they do not exist, and injects the PostgreSQL repositories. The API
+refuses to start when `DATABASE_URL` is missing or the database is
+unreachable. In-memory repositories with the same methods exist for tests.
+
+### Internal interfaces
+
+The application layer depends on these `Protocol` interfaces, not on concrete
+classes:
+
+```python
+class InstanceBuilder(Protocol):
+    def build(self, instance: Instance) -> BuildResult: ...
+
+class InstanceDeployer(Protocol):
+    def apply(self, instance: Instance, build_result: BuildResult) -> None: ...
+    def wait_until_ready(self, instance: Instance) -> DeploymentResult: ...
+
+class InstanceRepository(Protocol):
+    def get(self, instance_id: str) -> Instance | None: ...
+    def save(self, instance: Instance) -> None: ...
+
+class ProjectRepository(Protocol):
+    def get(self, project_id: str) -> Project | None: ...
+    def save(self, project: Project) -> None: ...
+    def get_by_environment(self, environment_id: str) -> Project | None: ...
+```
+
+`ProjectRepository.save()` stores a project with its environments. Instances
+are stored only through `InstanceRepository`; `Environment.instances` is not
+persisted.
+
+### Database schema
+
+| Table | Columns |
+|---|---|
+| `projects` | `id`, `name`, `created_at`, `updated_at` |
+| `environments` | `id`, `project_id` → `projects`, `name` (unique per project), `created_at`, `updated_at` |
+| `instances` | `id`, `environment_id` → `environments`, `name`, `repository_url`, `port` (1–65535), `status` (one of the six statuses), `url`, `image`, `error`, `created_at`, `updated_at` |
+
+Tables are created with `CREATE TABLE IF NOT EXISTS`. There is no migration
+tool yet: a change to an existing table must be applied by hand.
 
 `InstanceService` owns instance creation, status changes, and persistence. It
 saves an instance at creation and after every status transition. Build and
@@ -65,6 +114,10 @@ The lifecycle is `QUEUED` → `BUILDING` → `DEPLOYING` → `STARTING` → `REA
 On a handled `BuildError` or `DeploymentError`, the service records a
 credential-redacted error, sets `FAILED`, saves the instance, and re-raises
 the exception.
+
+Responses never expose URL credentials: `repository_url` is returned with
+`user:token@` replaced by `***@`. The full URL is kept in the database because
+the build needs it to clone private repositories.
 
 Build failures and deployment failures are returned from creation as HTTP
 `502 Bad Gateway`. `InstanceNotFoundError` maps to HTTP `404 Not Found`.
@@ -146,6 +199,6 @@ Namespace, Deployment, and ClusterIP Service, waits for rollout, and starts a
 local `kubectl port-forward`. The container and Service use the instance's
 requested port.
 
-This is a local synchronous proof of concept. It does not use a registry,
-PostgreSQL, Ingress, or persistent storage. Deployment requires Git, Docker,
+This is a local synchronous proof of concept. It does not use a registry or
+Ingress. Deployment requires Git, Docker,
 Minikube, and `kubectl` available on `PATH`.

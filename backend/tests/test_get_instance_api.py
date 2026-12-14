@@ -5,7 +5,10 @@ from fastapi.testclient import TestClient
 
 from api.routes.instances import create_instances_router
 from application.instance_service import InstanceService
-from infrastructure.persistence import InMemoryInstanceRepository
+from infrastructure.persistence import (
+    InMemoryInstanceRepository,
+    InMemoryProjectRepository,
+)
 from shared import (
     BuildResult,
     DeploymentResult,
@@ -47,6 +50,7 @@ class GetInstanceApiTests(unittest.TestCase):
             UnusedBuilder(),
             UnusedDeployer(),
             self.repository,
+            projects=InMemoryProjectRepository(),
         )
         app = FastAPI()
         app.include_router(create_instances_router(self.service))
