@@ -4,27 +4,29 @@
 
 [`CONTRACT.md`](./CONTRACT.md) est le document, écrit côté backend, qui fixe ce que le frontend et le backend se promettent :
 
-- les deux appels de l'API, `POST /projects` et `GET /projects/{id}`, avec leurs champs ;
-- les 6 statuts d'un projet : `QUEUED`, `BUILDING`, `DEPLOYING`, `STARTING`, `READY`, `FAILED` ;
-- les codes d'erreur HTTP : 400, 404, 422 et 500 ;
+- les appels canoniques `POST /instances` et `GET /instances/{id}` ainsi que les anciens alias `/projects` ;
+- la hiérarchie `Project → Environment → Instance` et les champs renvoyés par l'API ;
+- les 6 statuts d'une instance : `QUEUED`, `BUILDING`, `DEPLOYING`, `STARTING`, `READY`, `FAILED` ;
+- les codes d'erreur HTTP et les règles de validation des identifiants ;
 - la façon dont les modules internes du backend (`main`, `build`, `deployment`) se parlent ;
 - qui s'occupe de quoi (P1 à P5).
 
 Le frontend s'y réfère pour ses types : voir le [client API](../frontend/features/api-client.md).
 
-## Cible et état actuel
+## Comportement actuel
 
-Le contrat décrit l'API **visée**. Le backend actuel est un prototype plus petit : l'encadré en tête de `CONTRACT.md` le précise.
+Le contrat décrit le comportement actuellement implémenté :
 
-| Sujet | Contrat | Backend actuel |
-|---|---|---|
-| Création | `201` immédiat au statut `QUEUED`, déploiement en tâche de fond | la requête reste ouverte jusqu'à la fin du déploiement |
-| Statuts | 6 statuts | seulement `READY` |
-| `GET /projects/{id}` | présent | absent |
-| Échecs | statut `FAILED` et champ `error` | réponse HTTP `502` |
-| URL | `https://<id>.paas.local` | adresse locale via `kubectl port-forward` |
+| Sujet | Comportement |
+|---|---|
+| Création | `POST /instances` attend la fin du build et du déploiement avant de répondre |
+| Statuts | Les six statuts sont suivis et persistés en mémoire |
+| Lecture | `GET /instances/{id}` renvoie l'état sauvegardé de l'instance |
+| Échecs | L'état `FAILED` et l'erreur sont sauvegardés; la création répond `502` |
+| URL | Adresse locale via `kubectl port-forward` |
 
-Source de l'état actuel : `backend/README.md`. Cette page est à mettre à jour quand le backend se rapproche du contrat.
+Les chemins `/projects` restent disponibles comme alias dépréciés pour le
+frontend existant. Voir aussi `backend/README.md` pour la documentation backend.
 
 ## Modifier le contrat
 
