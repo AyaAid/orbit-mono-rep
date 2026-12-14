@@ -1,6 +1,6 @@
-from typing import Literal
-
 from pydantic import BaseModel, Field
+
+from shared import ProjectStatus
 
 
 class CreateProjectRequest(BaseModel):
@@ -13,6 +13,6 @@ class ProjectResponse(BaseModel):
     id: str
     name: str
     repository_url: str
-    status: Literal["READY"]
+    status: ProjectStatus
     url: str
     image: str

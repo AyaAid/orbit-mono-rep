@@ -31,7 +31,6 @@ htmlcov/
 .tox/
 
 # Build and distribution
-/build/
 dist/
 *.egg-info/
 

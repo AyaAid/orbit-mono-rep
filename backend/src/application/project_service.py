@@ -1,21 +1,24 @@
 from typing import Protocol
 from uuid import uuid4
 
-from domain.project import Project
+from shared import (
+    BuildError,
+    BuildResult,
+    DeploymentError,
+    DeploymentResult,
+    Project,
+    ProjectStatus,
+)
 
 
 class ProjectBuilder(Protocol):
-    def build(self, repository_url: str, project_id: str) -> str: ...
+    def build(self, project: Project) -> BuildResult: ...
 
 
 class ProjectDeployer(Protocol):
-    def deploy(
-        self,
-        project_id: str,
-        image: str,
-        name: str,
-        port: int,
-    ) -> str: ...
+    def apply(self, project: Project, build_result: BuildResult) -> None: ...
+
+    def wait_until_ready(self, project: Project) -> DeploymentResult: ...
 
 
 class ProjectService:
@@ -33,18 +36,24 @@ class ProjectService:
         repository_url: str,
         port: int,
     ) -> Project:
-        project_id = uuid4().hex
-        image = self._builder.build(repository_url, project_id)
-        url = self._deployer.deploy(
-            project_id=project_id,
-            image=image,
-            name=name,
-            port=port,
-        )
-        return Project(
-            id=project_id,
+        project = Project(
+            id=uuid4().hex,
             name=name,
             repository_url=repository_url,
-            url=url,
-            image=image,
+            port=port,
         )
+        try:
+            project.status = ProjectStatus.BUILDING
+            build_result = self._builder.build(project)
+            project.image = build_result.image
+            project.status = ProjectStatus.DEPLOYING
+            self._deployer.apply(project, build_result)
+            project.status = ProjectStatus.STARTING
+            deployment_result = self._deployer.wait_until_ready(project)
+            project.url = deployment_result.url
+            project.status = ProjectStatus.READY
+        except (BuildError, DeploymentError):
+            project.status = ProjectStatus.FAILED
+            raise
+
+        return project
