@@ -1,5 +1,5 @@
 [project]
-name = "poc"
+name = "orbit-backend"
 version = "0.1.0"
 description = "A small FastAPI-to-Minikube deployment proof of concept"
 readme = "README.md"

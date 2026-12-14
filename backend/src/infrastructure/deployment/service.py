@@ -4,21 +4,21 @@ import socket
 import subprocess
 import time
 
-from application.errors import ProjectDeploymentError
-
-
-class DeploymentError(ProjectDeploymentError):
-    pass
+from shared import BuildResult, DeploymentError, DeploymentResult, Instance
 
 
 class DeploymentService:
     def __init__(self) -> None:
         self._port_forwards: dict[str, subprocess.Popen] = {}
 
-    def deploy(self, project_id: str, image: str, name: str, port: int) -> str:
-        namespace = _namespace_name(name, project_id)
-        labels = {"app": project_id}
+    def apply(self, instance: Instance, build_result: BuildResult) -> None:
+        self._run(
+            ["minikube", "image", "load", build_result.image],
+            timeout=300,
+        )
 
+        namespace = _namespace_name(instance.name, instance.id)
+        labels = {"app": instance.id}
         resources = {
             "apiVersion": "v1",
             "kind": "List",
@@ -41,9 +41,9 @@ class DeploymentService:
                                 "containers": [
                                     {
                                         "name": "app",
-                                        "image": image,
+                                        "image": build_result.image,
                                         "imagePullPolicy": "Never",
-                                        "ports": [{"containerPort": port}],
+                                        "ports": [{"containerPort": instance.port}],
                                     }
                                 ]
                             },
@@ -59,8 +59,8 @@ class DeploymentService:
                         "selector": labels,
                         "ports": [
                             {
-                                "port": port,
-                                "targetPort": port,
+                                "port": instance.port,
+                                "targetPort": instance.port,
                                 "protocol": "TCP",
                             }
                         ],
@@ -75,6 +75,8 @@ class DeploymentService:
             timeout=60,
         )
 
+    def wait_until_ready(self, instance: Instance) -> DeploymentResult:
+        namespace = _namespace_name(instance.name, instance.id)
         self._run(
             [
                 "kubectl",
@@ -89,7 +91,7 @@ class DeploymentService:
             timeout=190,
         )
 
-        self.stop_port_forward(project_id)
+        self.stop_port_forward(instance.id)
 
         local_port = self._find_free_port()
 
@@ -98,7 +100,7 @@ class DeploymentService:
             "--context=minikube",
             "port-forward",
             "service/app",
-            f"{local_port}:{port}",
+            f"{local_port}:{instance.port}",
             "--namespace",
             namespace,
         ]
@@ -115,7 +117,7 @@ class DeploymentService:
                 "kubectl is not installed or is not available on PATH."
             ) from exc
 
-        self._port_forwards[project_id] = process
+        self._port_forwards[instance.id] = process
 
         # Wait briefly for kubectl to establish the forwarding listener.
         deadline = time.monotonic() + 10
@@ -123,7 +125,7 @@ class DeploymentService:
         while time.monotonic() < deadline:
             if process.poll() is not None:
                 stderr = process.stderr.read() if process.stderr else ""
-                self._port_forwards.pop(project_id, None)
+                self._port_forwards.pop(instance.id, None)
                 raise DeploymentError(
                     f"kubectl port-forward failed: {stderr.strip()}"
                 )
@@ -132,17 +134,17 @@ class DeploymentService:
                 with socket.create_connection(
                     ("127.0.0.1", local_port), timeout=0.2
                 ):
-                    return f"http://localhost:{local_port}"
+                    return DeploymentResult(url=f"http://localhost:{local_port}")
             except OSError:
                 time.sleep(0.1)
 
-        self.stop_port_forward(project_id)
+        self.stop_port_forward(instance.id)
         raise DeploymentError(
             f"Port forwarding did not start on localhost:{local_port}."
         )
 
-    def stop_port_forward(self, project_id: str) -> None:
-        process = self._port_forwards.pop(project_id, None)
+    def stop_port_forward(self, instance_id: str) -> None:
+        process = self._port_forwards.pop(instance_id, None)
 
         if process is not None and process.poll() is None:
             process.terminate()
@@ -195,7 +197,7 @@ class DeploymentService:
         return result.stdout
 
 
-def _namespace_name(name: str, project_id: str) -> str:
+def _namespace_name(name: str, instance_id: str) -> str:
     slug = re.sub(r"[^a-z0-9-]+", "-", name.lower()).strip("-")
     slug = re.sub(r"-+", "-", slug)[:40].strip("-") or "project"
-    return f"{slug}-{project_id[:8]}"
+    return f"{slug}-{instance_id[:8]}"
