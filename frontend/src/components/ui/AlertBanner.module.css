@@ -1,0 +1,30 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  background: var(--status-failed-soft);
+  border: 1px solid var(--status-failed);
+  border-radius: 12px;
+}
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+.content h1 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--status-failed);
+}
+.content p {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 800px) {
+  .banner {
+    flex-wrap: wrap;
+  }
+}

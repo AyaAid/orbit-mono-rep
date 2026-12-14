@@ -1,4 +1,7 @@
+import Card from '../components/ui/Card';
+import { classNames } from '../components/ui/classNames';
 import type { Project } from '../types/project';
+import styles from './ProjectDetails.module.css';
 
 function DetailRow({
   label,
@@ -10,9 +13,9 @@ function DetailRow({
   placeholder?: string;
 }) {
   return (
-    <div className={value ? 'detail-row' : 'detail-row detail-row-empty'}>
+    <div className={classNames(styles.row, !value && styles.empty)}>
       <dt>{label}</dt>
-      <dd className={value ? 'monospace' : undefined}>{value ?? placeholder}</dd>
+      <dd className={value ? styles.monospace : undefined}>{value ?? placeholder}</dd>
     </div>
   );
 }
@@ -20,7 +23,7 @@ function DetailRow({
 export default function ProjectDetails({ project }: { project: Project }) {
   const namespace = project.status === 'FAILED' ? null : `project-${project.id}`;
   return (
-    <section className="card details">
+    <Card className={styles.details}>
       <h2>Détails</h2>
       <dl>
         <DetailRow label="Identifiant" value={project.id} />
@@ -33,6 +36,6 @@ export default function ProjectDetails({ project }: { project: Project }) {
         />
         <DetailRow label="Créé le" value={null} />
       </dl>
-    </section>
+    </Card>
   );
 }

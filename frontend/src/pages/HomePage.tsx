@@ -1,10 +1,12 @@
+import Page from '../components/ui/Page';
+import PageHeader from '../components/ui/PageHeader';
+
 export default function HomePage() {
   return (
-    <main className="page">
-      <header className="page-header">
-        <h1>Projets</h1>
-        <p>Déploie un dépôt Git et suis son statut jusqu'à l'URL publique.</p>
-      </header>
-    </main>
+    <Page>
+      <PageHeader title="Projets">
+        Déploie un dépôt Git et suis son statut jusqu'à l'URL publique.
+      </PageHeader>
+    </Page>
   );
 }

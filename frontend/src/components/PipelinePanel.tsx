@@ -1,4 +1,6 @@
-import StatusBadge from './StatusBadge';
+import Card from './ui/Card';
+import StatusBadge from './ui/StatusBadge';
+import styles from './PipelinePanel.module.css';
 
 const STEPS = [
   { status: 'QUEUED', description: "Le projet est enregistré, l'API répond tout de suite." },
@@ -10,7 +12,7 @@ const STEPS = [
 
 export default function PipelinePanel() {
   return (
-    <aside className="card pipeline">
+    <Card as="aside" className={styles.panel}>
       <h2>Ce que fait Orbit ensuite</h2>
       <ol>
         {STEPS.map(({ status, description }) => (
@@ -20,6 +22,6 @@ export default function PipelinePanel() {
           </li>
         ))}
       </ol>
-    </aside>
+    </Card>
   );
 }
