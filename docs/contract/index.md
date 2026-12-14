@@ -26,7 +26,7 @@ Le contrat décrit le comportement actuellement implémenté :
 | URL | Adresse locale via `kubectl port-forward` |
 
 Les chemins `/projects` restent disponibles comme alias dépréciés pour le
-frontend existant. Voir aussi la [documentation backend](../../backend/README.md).
+frontend existant. Voir aussi `backend/README.md` pour la documentation backend.
 
 ## Modifier le contrat
 
