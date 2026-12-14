@@ -3,7 +3,7 @@ import Button from '../components/ui/Button';
 import Callout from '../components/ui/Callout';
 import Card from '../components/ui/Card';
 import TextField from '../components/ui/TextField';
-import type { ProjectField } from '../types/project';
+import type { InstanceField } from '../types/instance';
 import { useCreateProject } from './useCreateProject';
 import type { ProjectFormValues } from './validation';
 import styles from './ProjectForm.module.css';
@@ -14,7 +14,7 @@ export default function ProjectForm() {
   const [values, setValues] = useState(INITIAL_VALUES);
   const { fieldErrors, formError, isSubmitting, submit, clearFieldError } = useCreateProject();
 
-  function handleChange(key: keyof ProjectFormValues, field: ProjectField) {
+  function handleChange(key: keyof ProjectFormValues, field: InstanceField) {
     return (event: ChangeEvent<HTMLInputElement>) => {
       setValues((current) => ({ ...current, [key]: event.target.value }));
       clearFieldError(field);

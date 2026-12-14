@@ -8,10 +8,10 @@ import ProjectDetails from '../projects/ProjectDetails';
 import ProjectNotFound from '../projects/ProjectNotFound';
 import StatusPanel from '../projects/StatusPanel';
 import { useProject } from '../projects/useProject';
-import type { Project } from '../types/project';
+import type { Instance } from '../types/instance';
 import styles from './ProjectPage.module.css';
 
-function ProjectOverview({ project }: { project: Project }) {
+function ProjectOverview({ project }: { project: Instance }) {
   return (
     <>
       <PageHeader

@@ -1,6 +1,6 @@
-import type { Project, ProjectStatus } from '../types/project';
+import type { Instance, InstanceStatus } from '../types/instance';
 
-export type DeploymentStep = Exclude<ProjectStatus, 'FAILED'>;
+export type DeploymentStep = Exclude<InstanceStatus, 'FAILED'>;
 
 export const DEPLOYMENT_STEPS: { status: DeploymentStep; caption: string; failure: string }[] = [
   { status: 'QUEUED', caption: "En file d'attente", failure: 'Échec de la mise en file' },
@@ -10,11 +10,11 @@ export const DEPLOYMENT_STEPS: { status: DeploymentStep; caption: string; failur
   { status: 'READY', caption: 'En ligne', failure: 'Échec de la mise en ligne' },
 ];
 
-export function isFinished(status: ProjectStatus): boolean {
+export function isFinished(status: InstanceStatus): boolean {
   return status === 'READY' || status === 'FAILED';
 }
 
 /** Guesses the step a failed project stopped at, from whether its image was built. */
-export function failedStep({ image }: Project): DeploymentStep {
+export function failedStep({ image }: Instance): DeploymentStep {
   return image ? 'DEPLOYING' : 'BUILDING';
 }

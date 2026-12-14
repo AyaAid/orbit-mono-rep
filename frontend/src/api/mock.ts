@@ -1,24 +1,29 @@
-import type { CreateProjectRequest, Project, ProjectStatus, ProjectsApi } from '../types/project';
+import type {
+  CreateInstanceRequest,
+  Instance,
+  InstanceStatus,
+  InstancesApi,
+} from '../types/instance';
 import { ApiError } from './errors';
 
 const STEP_DURATION_MS = 3000;
-const SUCCESS_STEPS: ProjectStatus[] = ['QUEUED', 'BUILDING', 'DEPLOYING', 'STARTING', 'READY'];
-const FAILURE_STEPS: ProjectStatus[] = ['QUEUED', 'BUILDING', 'FAILED'];
+const SUCCESS_STEPS: InstanceStatus[] = ['QUEUED', 'BUILDING', 'DEPLOYING', 'STARTING', 'READY'];
+const FAILURE_STEPS: InstanceStatus[] = ['QUEUED', 'BUILDING', 'FAILED'];
 
-interface StoredProject {
-  request: CreateProjectRequest;
+interface StoredInstance {
+  request: CreateInstanceRequest;
   createdAt: number;
 }
 
-const projects = new Map<string, StoredProject>();
+const instances = new Map<string, StoredInstance>();
 
-function currentStatus({ request, createdAt }: StoredProject): ProjectStatus {
+function currentStatus({ request, createdAt }: StoredInstance): InstanceStatus {
   const steps = request.name.includes('fail') ? FAILURE_STEPS : SUCCESS_STEPS;
   const elapsedSteps = Math.floor((Date.now() - createdAt) / STEP_DURATION_MS);
   return steps[Math.min(elapsedSteps, steps.length - 1)];
 }
 
-function toProject(id: string, stored: StoredProject): Project {
+function toInstance(id: string, stored: StoredInstance): Instance {
   const { name, repository_url } = stored.request;
   const status = currentStatus(stored);
   const isBuilt = status === 'DEPLOYING' || status === 'STARTING' || status === 'READY';
@@ -26,6 +31,8 @@ function toProject(id: string, stored: StoredProject): Project {
     id,
     name,
     repository_url,
+    environment_id: `env-${id}`,
+    project_id: `proj-${id}`,
     status,
     url: status === 'READY' ? `https://${id}.paas.local` : null,
     image: isBuilt ? `registry.local:5000/${name}:${id}` : null,
@@ -34,7 +41,7 @@ function toProject(id: string, stored: StoredProject): Project {
 }
 
 /** Throws the 422 or 400 error that a trigger value asks the mock to simulate. */
-function rejectSimulatedInvalidRequest({ name, repository_url }: CreateProjectRequest): void {
+function rejectSimulatedInvalidRequest({ name, repository_url }: CreateInstanceRequest): void {
   if (name.includes('invalid')) {
     const message = 'Nom refusé par l’API.';
     throw new ApiError(422, message, { name: message });
@@ -45,19 +52,19 @@ function rejectSimulatedInvalidRequest({ name, repository_url }: CreateProjectRe
   }
 }
 
-export const mockApi: ProjectsApi = {
-  createProject: async (request: CreateProjectRequest) => {
+export const mockApi: InstancesApi = {
+  createInstance: async (request: CreateInstanceRequest) => {
     rejectSimulatedInvalidRequest(request);
     const id = Math.random().toString(36).slice(2, 10);
     const stored = { request: { ...request }, createdAt: Date.now() };
-    projects.set(id, stored);
-    return toProject(id, stored);
+    instances.set(id, stored);
+    return toInstance(id, stored);
   },
-  getProject: async (id: string) => {
-    const stored = projects.get(id);
+  getInstance: async (id: string) => {
+    const stored = instances.get(id);
     if (!stored) {
-      throw new ApiError(404, `Project ${id} not found`);
+      throw new ApiError(404, `Instance ${id} not found`);
     }
-    return toProject(id, stored);
+    return toInstance(id, stored);
   },
 };

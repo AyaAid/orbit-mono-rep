@@ -94,7 +94,7 @@ Chaque PR vers `dev` ou `main` lance le workflow `.github/workflows/ci.yml`. Une
 |---|---|---|
 | `frontend` | formatage Prettier, lint, types et build du dossier `frontend/` | oui |
 | `docs` | build du site de documentation, donc liens cassés et erreurs de syntaxe | oui |
-| `backend` | pas encore de contrôle : il sera ajouté avec le lint et les tests | non |
+| `backend` | installation des dépendances verrouillées, build (compilation et import de l'application) et tests du dossier `backend/` | oui |
 
 ### Les lancer en local avant de pousser
 
@@ -105,6 +105,15 @@ npm run format:check
 npm run lint
 npm run typecheck
 npm run build
+```
+
+Depuis `backend/` :
+
+```bash
+uv sync --locked
+uv run python -m compileall -q src
+PYTHONPATH=src uv run python -c "import api.main"
+PYTHONPATH=src uv run python -m unittest discover -s tests
 ```
 
 Depuis la racine du dépôt :
@@ -123,4 +132,4 @@ Si `format:check` échoue, `npm run format` corrige les fichiers automatiquement
 
 ### Modifier un contrôle
 
-Les noms `frontend` et `docs` sont ceux inscrits dans la protection des branches. Renommer un job dans `ci.yml` demande de mettre à jour la règle (*Settings → Branches*) en même temps, sinon les PR restent bloquées en attente d'un contrôle qui n'existe plus. Un nouveau contrôle devient obligatoire en l'ajoutant à cette même règle, après sa première exécution.
+Les noms `frontend`, `backend` et `docs` sont ceux inscrits dans la protection des branches. Renommer un job dans `ci.yml` demande de mettre à jour la règle (*Settings → Branches*) en même temps, sinon les PR restent bloquées en attente d'un contrôle qui n'existe plus. Un nouveau contrôle devient obligatoire en l'ajoutant à cette même règle, après sa première exécution.

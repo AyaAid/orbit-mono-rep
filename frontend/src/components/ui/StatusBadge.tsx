@@ -4,11 +4,11 @@ import dotFailed from '../../assets/dot-failed.svg';
 import dotQueued from '../../assets/dot-queued.svg';
 import dotReady from '../../assets/dot-ready.svg';
 import dotStarting from '../../assets/dot-starting.svg';
-import type { ProjectStatus } from '../../types/project';
+import type { InstanceStatus } from '../../types/instance';
 import { classNames } from './classNames';
 import styles from './StatusBadge.module.css';
 
-const DOTS: Record<ProjectStatus, string> = {
+const DOTS: Record<InstanceStatus, string> = {
   QUEUED: dotQueued,
   BUILDING: dotBuilding,
   DEPLOYING: dotDeploying,
@@ -17,7 +17,7 @@ const DOTS: Record<ProjectStatus, string> = {
   FAILED: dotFailed,
 };
 
-export default function StatusBadge({ status }: { status: ProjectStatus }) {
+export default function StatusBadge({ status }: { status: InstanceStatus }) {
   return (
     <span className={classNames(styles.badge, styles[status.toLowerCase()])}>
       <img src={DOTS[status]} alt="" />
