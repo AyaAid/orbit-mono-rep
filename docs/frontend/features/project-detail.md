@@ -18,7 +18,7 @@ L'utilisateur suit le déploiement d'un projet : son statut, les étapes franchi
 | `QUEUED` à `STARTING` | progression, encart « Déploiement en cours » |
 | `READY` | progression complète, lien et bouton vers l'application |
 | `FAILED` | étape en échec, message d'erreur, boutons « Créer un nouveau projet » et « Copier l'erreur » |
-| 404 | écran « Projet introuvable » |
+| 404, ou 422 (identifiant mal formé) | écran « Projet introuvable » |
 | API injoignable ou erreur 5xx au premier chargement | bannière avec un bouton « Réessayer » |
 | Autre erreur HTTP au premier chargement | même bannière, avec le code |
 | Échec d'une actualisation | le dernier état reste affiché, un nouvel essai suit 3 s plus tard |
@@ -28,6 +28,8 @@ L'utilisateur suit le déploiement d'un projet : son statut, les étapes franchi
 - **Étape en échec** : l'API ne dit pas à quelle étape un projet a échoué. La page affiche `DEPLOYING` si une image a été construite, `BUILDING` sinon.
 - **Namespace** : il n'est pas renvoyé par l'API ; la page affiche `project-<id>`, la règle du contrat.
 - **Date de création** : elle n'est pas renvoyée par l'API ; la ligne « Créé le » affiche un tiret.
+
+Avec le vrai backend, un identifiant inconnu ou mal formé mène au même écran « Projet introuvable ».
 
 Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-mock). Les projets simulés sont gardés en mémoire : recharger la page affiche « Projet introuvable ».
 
@@ -47,7 +49,7 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 **Rôle** : charge un projet et l'actualise jusqu'à la fin du déploiement.
 **Entrée** : `id` (`string`).
 **Sortie** : `state` (`ProjectState`) et `retry()`.
-**Erreurs** : rien n'est levé. Un 404 donne `notFound` ; un autre échec au premier chargement donne `failedToLoad` avec le code HTTP, ou `null` si le réseau échoue.
+**Erreurs** : rien n'est levé. Un 404, ou un 422 (le backend refuse un identifiant qui n'a pas la forme attendue), donne `notFound` ; un autre échec au premier chargement donne `failedToLoad` avec le code HTTP, ou `null` si le réseau échoue.
 **Utilisée par** : `ProjectPage`.
 **Appelle** : `api.getProject`, `isFinished`.
 

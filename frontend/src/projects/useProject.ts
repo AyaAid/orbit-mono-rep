@@ -5,6 +5,9 @@ import { isFinished } from './deployment';
 
 export const POLLING_INTERVAL_MS = 3000;
 
+/** The backend answers 422, not 404, when the identifier is not even a valid one. */
+const NOT_FOUND_STATUSES = [404, 422];
+
 export type ProjectState =
   | { kind: 'loading' }
   | { kind: 'loaded'; project: Project }
@@ -31,8 +34,9 @@ export function useProject(id: string) {
       } catch (error) {
         if (isCancelled) return;
         const httpStatus = error instanceof ApiError ? error.status : null;
-        if (httpStatus === 404) setState({ kind: 'notFound' });
-        else if (hasLoaded) timer = window.setTimeout(load, POLLING_INTERVAL_MS);
+        if (httpStatus !== null && NOT_FOUND_STATUSES.includes(httpStatus)) {
+          setState({ kind: 'notFound' });
+        } else if (hasLoaded) timer = window.setTimeout(load, POLLING_INTERVAL_MS);
         else setState({ kind: 'failedToLoad', httpStatus });
       }
     }
