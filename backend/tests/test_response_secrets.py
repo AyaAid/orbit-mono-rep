@@ -18,7 +18,7 @@ from shared import (
 )
 
 INSTANCE_ID = "a1b2c3d4e5f6478899aabbccddeeff00"
-PRIVATE_URL = "https://vic:ghp_s3cr3t@github.com/vic/private-app.git"
+PRIVATE_URL = "https://victoria:ghp_s3cr3t@github.com/victoria/private-app.git"
 
 
 class UnusedBuilder:
@@ -38,11 +38,11 @@ class RedactSecretsTests(unittest.TestCase):
     def test_hides_url_credentials(self) -> None:
         self.assertEqual(
             redact_secrets(PRIVATE_URL),
-            "https://***@github.com/vic/private-app.git",
+            "https://***@github.com/victoria/private-app.git",
         )
 
     def test_keeps_urls_without_credentials(self) -> None:
-        url = "https://github.com/vic/public-app.git"
+        url = "https://github.com/victoria/public-app.git"
 
         self.assertEqual(redact_secrets(url), url)
 
@@ -76,7 +76,7 @@ class ResponseSecretsTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response.json()["repository_url"],
-            "https://***@github.com/vic/private-app.git",
+            "https://***@github.com/victoria/private-app.git",
         )
         self.assertNotIn("ghp_s3cr3t", response.text)
 
