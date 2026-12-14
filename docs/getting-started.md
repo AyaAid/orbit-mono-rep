@@ -15,10 +15,19 @@ Le travail se fait à partir de la branche `dev` : voir les [conventions Git](./
 | Partie | Prérequis | Guide |
 |---|---|---|
 | Frontend | Node.js 20.19+ (20.x) ou 22.12+, npm | [Démarrage du frontend](./frontend/getting-started.md) |
-| Backend | Python 3.12+, uv ; Git, Docker, Minikube et `kubectl` pour déployer | `backend/README.md` |
+| Backend | Python 3.12+, uv, PostgreSQL (via Docker Compose) ; Git, Docker, Minikube et `kubectl` pour déployer | `backend/README.md` |
 | Documentation | Node.js, comme ci-dessus | voir ci-dessous |
 
 Le frontend fonctionne sans backend grâce à son [mode mock](./frontend/getting-started.md#mode-mock).
+
+Le backend a besoin de PostgreSQL. Depuis la racine du dépôt, démarre la base puis indique à l'API comment s'y connecter :
+
+```bash
+docker compose -f infra/docker-compose.yml up -d
+export DATABASE_URL=postgresql://orbit:orbit-dev-password@localhost:5432/orbit
+```
+
+Sans `DATABASE_URL`, ou si la base ne répond pas, l'API refuse de démarrer avec un message explicite.
 
 ## Lancer la documentation
 

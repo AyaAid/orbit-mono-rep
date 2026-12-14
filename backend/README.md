@@ -45,7 +45,7 @@ API (with `DATABASE_URL` set):
 
 ```shell
 uv sync
-uv run --directory src uvicorn api.main:app --reload
+uv run --directory src uvicorn api.main:create_app --factory --reload
 ```
 
 Open <http://localhost:8000/docs> to explore and call the API. The root
@@ -139,7 +139,8 @@ environment IDs:
 ```
 
 Credentials in `repository_url` (`https://user:token@…`) are returned as
-`https://***@…`. The returned URL uses a local `kubectl port-forward`, so open it on
+`https://***@…`. **The token is stored in plain text in the database**: the
+build needs the full URL to clone a private repository. The returned URL uses a local `kubectl port-forward`, so open it on
 the same machine/environment where the API is running. The API reports Git,
 image-build, and Kubernetes errors as HTTP `502` details.
 

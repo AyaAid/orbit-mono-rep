@@ -60,11 +60,12 @@ shared/
   └── redact_secrets
 ```
 
-`api/main.py` is the composition root. At startup it reads `DATABASE_URL`
-(`api/settings.py`), opens one shared connection pool, creates the database
-tables if they do not exist, and injects the PostgreSQL repositories. The API
-refuses to start when `DATABASE_URL` is missing or the database is
-unreachable. In-memory repositories with the same methods exist for tests.
+`api/main.py` is the composition root. Importing it opens no connection:
+`create_app()`, called by uvicorn (`api.main:create_app --factory`), reads
+`DATABASE_URL` (`api/settings.py`), opens one shared connection pool, creates
+the database tables if they do not exist, and injects the PostgreSQL
+repositories. The API refuses to start, with an explicit message, when
+`DATABASE_URL` is missing or the database does not answer within 10 seconds. In-memory repositories with the same methods exist for tests.
 
 ### Internal interfaces
 
@@ -117,7 +118,8 @@ the exception.
 
 Responses never expose URL credentials: `repository_url` is returned with
 `user:token@` replaced by `***@`. The full URL is kept in the database because
-the build needs it to clone private repositories.
+the build needs it to clone private repositories, so the token is stored in
+plain text.
 
 Build failures and deployment failures are returned from creation as HTTP
 `502 Bad Gateway`. `InstanceNotFoundError` maps to HTTP `404 Not Found`.

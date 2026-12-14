@@ -50,10 +50,10 @@ def create_schema(connection: psycopg.Connection) -> None:
 
 class PostgresInstanceRepository:
     def __init__(self, pool: ConnectionPool) -> None:
-        self.pool = pool
+        self._pool = pool
 
     def get(self, instance_id: str) -> Instance | None:
-        with self.pool.connection() as connection:
+        with self._pool.connection() as connection:
             row = connection.execute(
                 """
                 SELECT id, name, repository_url, port, environment_id, status, url, image, error
@@ -80,15 +80,15 @@ class PostgresInstanceRepository:
             )
 
     def save(self, instance: Instance) -> None:
-        with self.pool.connection() as connection:
+        with self._pool.connection() as connection:
             connection.execute(
                 """
                 INSERT INTO instances (
-                    id, environment_id, name, repository_url, port, 
+                    id, environment_id, name, repository_url, port,
                     status, url, image, error
                 )
                 VALUES (
-                %(id)s, %(environment_id)s, %(name)s, %(repository_url)s, 
+                %(id)s, %(environment_id)s, %(name)s, %(repository_url)s,
                 %(port)s, %(status)s, %(url)s, %(image)s, %(error)s
                 )
                 ON CONFLICT (id) DO UPDATE SET
@@ -117,7 +117,8 @@ class PostgresInstanceRepository:
 
 
 class PostgresProjectRepository:
-    def __init__(self, pool: ConnectionPool) -> None: self._pool = pool
+    def __init__(self, pool: ConnectionPool) -> None:
+        self._pool = pool
 
     def get(self, project_id: str) -> Project | None:
         with self._pool.connection() as connection:

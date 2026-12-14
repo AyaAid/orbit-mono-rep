@@ -48,7 +48,7 @@ class InstanceService:
         deployer: InstanceDeployer,
         repository: InstanceRepository,
         *,
-        projects: ProjectRepository
+        projects: ProjectRepository,
     ) -> None:
         self._builder = builder
         self._deployer = deployer
