@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from shared import ProjectStatus
+from shared import Project, ProjectStatus
 
 
 class CreateProjectRequest(BaseModel):
@@ -14,5 +14,18 @@ class ProjectResponse(BaseModel):
     name: str
     repository_url: str
     status: ProjectStatus
-    url: str
-    image: str
+    url: str | None
+    image: str | None
+    error: str | None
+
+    @classmethod
+    def from_project(cls, project: Project) -> "ProjectResponse":
+        return cls(
+            id=project.id,
+            name=project.name,
+            repository_url=project.repository_url,
+            status=project.status,
+            url=project.url,
+            image=project.image,
+            error=project.error,
+        )

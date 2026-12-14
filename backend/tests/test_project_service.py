@@ -1,6 +1,7 @@
 import unittest
 
 from application.project_service import ProjectService
+from infrastructure.persistence import InMemoryProjectRepository
 from shared import (
     BuildError,
     BuildResult,
@@ -33,7 +34,8 @@ class ProjectServiceTests(unittest.TestCase):
                 statuses.append(project.status)
                 return DeploymentResult(url="http://localhost:8000")
 
-        project = ProjectService(Builder(), Deployer()).create_project(
+        service = ProjectService(Builder(), Deployer(), InMemoryProjectRepository())
+        project = service.create_project(
             name="demo",
             repository_url="https://example.com/demo.git",
             port=8000,
@@ -69,7 +71,7 @@ class ProjectServiceTests(unittest.TestCase):
                 raise AssertionError(f"unexpected readiness wait for {project.id}")
 
         with self.assertRaisesRegex(BuildError, "docker build failed"):
-            ProjectService(Builder(), Deployer()).create_project(
+            ProjectService(Builder(), Deployer(), InMemoryProjectRepository()).create_project(
                 name="demo",
                 repository_url="https://example.com/demo.git",
                 port=8000,
