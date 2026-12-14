@@ -43,3 +43,23 @@ jobs:
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm run docs:build
+
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - name: build
+        run: |
+          uv run python -m compileall -q src
+          PYTHONPATH=src uv run python -c "import api.main"
+      - name: test
+        run: PYTHONPATH=src uv run python -m unittest discover -s tests
