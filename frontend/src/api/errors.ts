@@ -1,11 +1,11 @@
-import type { FieldErrors, ProjectField } from '../types/project';
+import type { FieldErrors, InstanceField } from '../types/instance';
 
 interface ValidationDetail {
   loc: (string | number)[];
   msg: string;
 }
 
-const FIELD_KEYWORDS: [ProjectField, RegExp][] = [
+const FIELD_KEYWORDS: [InstanceField, RegExp][] = [
   ['repository_url', /repository|url|dépôt/i],
   ['name', /\bname\b|\bnom\b/i],
   ['port', /\bport\b/i],

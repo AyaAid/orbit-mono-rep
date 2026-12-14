@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
-import type { Project } from '../types/project';
+import type { Instance } from '../types/instance';
 import { isFinished } from './deployment';
 
 export const POLLING_INTERVAL_MS = 3000;
@@ -10,7 +10,7 @@ const NOT_FOUND_STATUSES = [404, 422];
 
 export type ProjectState =
   | { kind: 'loading' }
-  | { kind: 'loaded'; project: Project }
+  | { kind: 'loaded'; project: Instance }
   | { kind: 'notFound' }
   | { kind: 'failedToLoad'; httpStatus: number | null };
 
@@ -26,7 +26,7 @@ export function useProject(id: string) {
 
     async function load(): Promise<void> {
       try {
-        const project = await api.getProject(id);
+        const project = await api.getInstance(id);
         if (isCancelled) return;
         hasLoaded = true;
         setState({ kind: 'loaded', project });

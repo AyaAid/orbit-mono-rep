@@ -8,7 +8,7 @@ L'utilisateur suit le déploiement d'un projet : son statut, les étapes franchi
 
 **Fichiers** : `frontend/src/pages/ProjectPage.tsx`, `frontend/src/projects/useProject.ts`, `frontend/src/projects/deployment.ts`, `frontend/src/projects/DeploymentProgress.tsx`, `frontend/src/projects/StatusPanel.tsx`, `frontend/src/projects/ProjectDetails.tsx`, `frontend/src/projects/ProjectNotFound.tsx`, `frontend/src/projects/LoadError.tsx`, et les [composants partagés](./components.md)
 
-**Déroulement** : ouverture de la page → `useProject` → `api.getProject` (`GET /projects/{id}`) → affichage → nouvel appel 3 s plus tard tant que le déploiement n'est pas terminé.
+**Déroulement** : ouverture de la page → `useProject` → `api.getInstance` (`GET /instances/{id}`) → affichage → nouvel appel 3 s plus tard tant que le déploiement n'est pas terminé.
 
 ## Ce qui s'affiche
 
@@ -51,12 +51,12 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 **Sortie** : `state` (`ProjectState`) et `retry()`.
 **Erreurs** : rien n'est levé. Un 404, ou un 422 (le backend refuse un identifiant qui n'a pas la forme attendue), donne `notFound` ; un autre échec au premier chargement donne `failedToLoad` avec le code HTTP, ou `null` si le réseau échoue.
 **Utilisée par** : `ProjectPage`.
-**Appelle** : `api.getProject`, `isFinished`.
+**Appelle** : `api.getInstance`, `isFinished`.
 
 ### `isFinished(status)`
 **Fichier** : `frontend/src/projects/deployment.ts`
 **Rôle** : dit si un statut ne changera plus.
-**Entrée** : `status` (`ProjectStatus`).
+**Entrée** : `status` (`InstanceStatus`).
 **Sortie** : `true` pour `READY` et `FAILED`.
 **Erreurs** : aucune.
 **Utilisée par** : `useProject`, `DeploymentProgress`.
@@ -65,7 +65,7 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 ### `failedStep(project)`
 **Fichier** : `frontend/src/projects/deployment.ts`
 **Rôle** : déduit l'étape à laquelle un projet a échoué.
-**Entrée** : `project` (`Project`).
+**Entrée** : `project` (`Instance`).
 **Sortie** : `DEPLOYING` si `image` est renseignée, `BUILDING` sinon.
 **Erreurs** : aucune.
 **Utilisée par** : `DeploymentProgress`, `StatusPanel`.
@@ -74,7 +74,7 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 ### `DeploymentProgress(props)`
 **Fichier** : `frontend/src/projects/DeploymentProgress.tsx`
 **Rôle** : montre les cinq étapes et si la page s'actualise encore.
-**Entrée** : `project` (`Project`).
+**Entrée** : `project` (`Instance`).
 **Sortie** : la barre de progression.
 **Erreurs** : aucune.
 **Utilisée par** : `ProjectPage`.
@@ -83,7 +83,7 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 ### `StatusPanel(props)`
 **Fichier** : `frontend/src/projects/StatusPanel.tsx`
 **Rôle** : encart adapté au statut : attente, application en ligne ou échec.
-**Entrée** : `project` (`Project`).
+**Entrée** : `project` (`Instance`).
 **Sortie** : l'encart.
 **Erreurs** : affiche `project.error` en cas d'échec.
 **Utilisée par** : `ProjectPage`.
@@ -92,7 +92,7 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 ### `ProjectDetails(props)`
 **Fichier** : `frontend/src/projects/ProjectDetails.tsx`
 **Rôle** : liste les informations techniques du projet.
-**Entrée** : `project` (`Project`).
+**Entrée** : `project` (`Instance`).
 **Sortie** : identifiant, namespace, image, URL publique et date de création.
 **Erreurs** : aucune ; une valeur absente est remplacée par un texte ou un tiret.
 **Utilisée par** : `ProjectPage`.

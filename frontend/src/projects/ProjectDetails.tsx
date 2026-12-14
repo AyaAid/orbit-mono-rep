@@ -1,6 +1,6 @@
 import Card from '../components/ui/Card';
 import { classNames } from '../components/ui/classNames';
-import type { Project } from '../types/project';
+import type { Instance } from '../types/instance';
 import styles from './ProjectDetails.module.css';
 
 function DetailRow({
@@ -20,7 +20,7 @@ function DetailRow({
   );
 }
 
-export default function ProjectDetails({ project }: { project: Project }) {
+export default function ProjectDetails({ project }: { project: Instance }) {
   const namespace = project.status === 'FAILED' ? null : `project-${project.id}`;
   return (
     <Card className={styles.details}>

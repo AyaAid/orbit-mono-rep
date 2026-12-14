@@ -1,26 +1,28 @@
-export type ProjectStatus = 'QUEUED' | 'BUILDING' | 'DEPLOYING' | 'STARTING' | 'READY' | 'FAILED';
+export type InstanceStatus = 'QUEUED' | 'BUILDING' | 'DEPLOYING' | 'STARTING' | 'READY' | 'FAILED';
 
-export interface Project {
+export interface Instance {
   id: string;
   name: string;
   repository_url: string;
-  status: ProjectStatus;
+  environment_id: string;
+  project_id: string;
+  status: InstanceStatus;
   url: string | null;
   image: string | null;
   error: string | null;
 }
 
-export interface CreateProjectRequest {
+export interface CreateInstanceRequest {
   name: string;
   repository_url: string;
   port?: number;
 }
 
-export interface ProjectsApi {
-  createProject: (request: CreateProjectRequest) => Promise<Project>;
-  getProject: (id: string) => Promise<Project>;
+export interface InstancesApi {
+  createInstance: (request: CreateInstanceRequest) => Promise<Instance>;
+  getInstance: (id: string) => Promise<Instance>;
 }
 
-export type ProjectField = keyof CreateProjectRequest;
+export type InstanceField = keyof CreateInstanceRequest;
 
-export type FieldErrors = Partial<Record<ProjectField, string>>;
+export type FieldErrors = Partial<Record<InstanceField, string>>;

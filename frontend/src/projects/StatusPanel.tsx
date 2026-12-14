@@ -4,7 +4,7 @@ import iconFailed from '../assets/icon-failed.svg';
 import iconSuccess from '../assets/icon-success.svg';
 import Button from '../components/ui/Button';
 import { classNames } from '../components/ui/classNames';
-import type { Project } from '../types/project';
+import type { Instance } from '../types/instance';
 import { failedStep } from './deployment';
 import styles from './StatusPanel.module.css';
 
@@ -52,7 +52,7 @@ function ReadyPanel({ url }: { url: string | null }) {
   );
 }
 
-function FailedPanel({ project }: { project: Project }) {
+function FailedPanel({ project }: { project: Instance }) {
   const { error } = project;
 
   function copyError(): void {
@@ -79,7 +79,7 @@ function FailedPanel({ project }: { project: Project }) {
   );
 }
 
-export default function StatusPanel({ project }: { project: Project }) {
+export default function StatusPanel({ project }: { project: Instance }) {
   if (project.status === 'READY') return <ReadyPanel url={project.url} />;
   if (project.status === 'FAILED') return <FailedPanel project={project} />;
   return <PendingPanel />;
