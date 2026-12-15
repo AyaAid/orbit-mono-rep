@@ -59,4 +59,5 @@ class BuildResult:
 
 @dataclass(frozen=True)
 class DeploymentResult:
+    namespace: str
     url: str

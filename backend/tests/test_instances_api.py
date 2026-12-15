@@ -21,7 +21,10 @@ class InstancesApiTests(unittest.TestCase):
                     raise AssertionError("deployment must receive the built image")
 
             def wait_until_ready(self, instance: Instance) -> DeploymentResult:
-                return DeploymentResult(url=f"http://localhost:{instance.port}")
+                return DeploymentResult(
+                    namespace="demo-abc12345",
+                    url=f"http://localhost:{instance.port}",
+                )
 
         self.repository = InMemoryInstanceRepository()
         self.service = InstanceService(Builder(), Deployer(), self.repository)

@@ -1,3 +1,3 @@
-from infrastructure.deployment.service import DeploymentError, DeploymentService
+from infrastructure.deployment.service import DeploymentService
 
-__all__ = ["DeploymentError", "DeploymentService"]
+__all__ = ["DeploymentService"]

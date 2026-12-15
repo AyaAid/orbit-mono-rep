@@ -3,7 +3,19 @@ class BuildError(RuntimeError):
 
 
 class DeploymentError(RuntimeError):
-    pass
+    """Base error for deployment failures."""
+
+
+class DeploymentResourceError(DeploymentError):
+    """Raised when applying or exposing Kubernetes resources fails."""
+
+
+class DeploymentTimeoutError(DeploymentError):
+    """Raised when a deployment step exceeds its time limit."""
+
+
+class DeploymentImageError(DeploymentError):
+    """Raised when the container image is invalid or cannot be loaded or pulled."""
 
 
 class InstanceNotFoundError(LookupError):

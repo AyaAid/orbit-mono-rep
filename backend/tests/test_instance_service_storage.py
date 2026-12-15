@@ -38,7 +38,7 @@ class FakeDeployer:
         return None
 
     def wait_until_ready(self, instance: Instance) -> DeploymentResult:
-        return DeploymentResult(url="http://localhost:49152")
+        return DeploymentResult(namespace="demo-abc12345", url="http://localhost:49152")
 
 
 class RecordingRepository(InMemoryInstanceRepository):
