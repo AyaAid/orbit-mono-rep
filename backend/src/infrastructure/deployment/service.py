@@ -4,7 +4,24 @@ import socket
 import subprocess
 import time
 
-from shared import BuildResult, DeploymentError, DeploymentResult, Instance
+from shared import (
+    BuildResult,
+    DeploymentError,
+    DeploymentImageError,
+    DeploymentResourceError,
+    DeploymentResult,
+    DeploymentTimeoutError,
+    Instance,
+)
+
+_IMAGE_ERROR_MARKERS = (
+    "errimagepull",
+    "errimageneverpull",
+    "imagepullbackoff",
+    "invalidimagename",
+    "imageinspecterror",
+    "failed to pull image",
+)
 
 
 class DeploymentService:
@@ -12,9 +29,13 @@ class DeploymentService:
         self._port_forwards: dict[str, subprocess.Popen] = {}
 
     def apply(self, instance: Instance, build_result: BuildResult) -> None:
+        if not build_result.image.strip():
+            raise DeploymentImageError("Container image reference must not be empty.")
+
         self._run(
             ["minikube", "image", "load", build_result.image],
             timeout=300,
+            failure_cls=DeploymentImageError,
         )
 
         namespace = _namespace_name(instance.name, instance.id)
@@ -113,7 +134,7 @@ class DeploymentService:
                 text=True,
             )
         except FileNotFoundError as exc:
-            raise DeploymentError(
+            raise DeploymentResourceError(
                 "kubectl is not installed or is not available on PATH."
             ) from exc
 
@@ -126,7 +147,7 @@ class DeploymentService:
             if process.poll() is not None:
                 stderr = process.stderr.read() if process.stderr else ""
                 self._port_forwards.pop(instance.id, None)
-                raise DeploymentError(
+                raise DeploymentResourceError(
                     f"kubectl port-forward failed: {stderr.strip()}"
                 )
 
@@ -134,12 +155,15 @@ class DeploymentService:
                 with socket.create_connection(
                     ("127.0.0.1", local_port), timeout=0.2
                 ):
-                    return DeploymentResult(url=f"http://localhost:{local_port}")
+                    return DeploymentResult(
+                        namespace=namespace,
+                        url=f"http://localhost:{local_port}",
+                    )
             except OSError:
                 time.sleep(0.1)
 
         self.stop_port_forward(instance.id)
-        raise DeploymentError(
+        raise DeploymentTimeoutError(
             f"Port forwarding did not start on localhost:{local_port}."
         )
 
@@ -169,6 +193,7 @@ class DeploymentService:
         *,
         timeout: int,
         input: str | None = None,
+        failure_cls: type[DeploymentError] | None = None,
     ) -> str:
         try:
             result = subprocess.run(
@@ -180,21 +205,29 @@ class DeploymentService:
                 check=False,
             )
         except FileNotFoundError as exc:
-            raise DeploymentError(
+            raise DeploymentResourceError(
                 f"{command[0]} is not installed or is not available on PATH."
             ) from exc
         except subprocess.TimeoutExpired as exc:
-            raise DeploymentError(
+            raise DeploymentTimeoutError(
                 f"Command {' '.join(command)} exceeded the {timeout}-second time limit."
             ) from exc
 
         if result.returncode:
             detail = result.stderr.strip() or result.stdout.strip()
-            raise DeploymentError(
-                f"Command {' '.join(command)} failed: {detail}"
+            error_cls = failure_cls or (
+                DeploymentImageError
+                if _is_image_error(detail)
+                else DeploymentResourceError
             )
+            raise error_cls(f"Command {' '.join(command)} failed: {detail}")
 
         return result.stdout
+
+
+def _is_image_error(detail: str) -> bool:
+    lowered = detail.lower()
+    return any(marker in lowered for marker in _IMAGE_ERROR_MARKERS)
 
 
 def _namespace_name(name: str, instance_id: str) -> str:
