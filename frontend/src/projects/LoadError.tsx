@@ -23,7 +23,7 @@ export default function LoadError({
       }
     >
       {isUnreachable
-        ? "La plateforme ne répond pas. Vérifie qu'elle est démarrée (make up), puis réessaie."
+        ? "La plateforme ne répond pas. Vérifie que l'API est démarrée, puis réessaie."
         : `${subject === 'project' ? "Le projet n'a pas pu être chargé" : "Les projets n'ont pas pu être chargés"} (erreur ${httpStatus}). Réessaie dans un instant.`}
     </AlertBanner>
   );
