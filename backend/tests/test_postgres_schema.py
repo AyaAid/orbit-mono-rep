@@ -12,9 +12,7 @@ TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 class CreateSchemaTests(unittest.TestCase):
     def setUp(self) -> None:
         self.connection = psycopg.connect(TEST_DATABASE_URL, autocommit=True)
-        self.connection.execute(
-            "DROP TABLE IF EXISTS instances, environments, projects"
-        )
+        self.connection.execute("DROP TABLE IF EXISTS instances, environments, projects")
 
     def tearDown(self) -> None:
         self.connection.close()
@@ -41,8 +39,17 @@ class CreateSchemaTests(unittest.TestCase):
         self.assertEqual(
             self.columns_of("instances"),
             {
-                "id", "environment_id", "name", "repository_url", "port",
-                "status", "url", "image", "error", "created_at", "updated_at",
+                "id",
+                "environment_id",
+                "name",
+                "repository_url",
+                "port",
+                "status",
+                "url",
+                "image",
+                "error",
+                "created_at",
+                "updated_at",
             },
         )
 

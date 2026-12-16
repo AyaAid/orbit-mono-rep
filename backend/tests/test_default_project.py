@@ -52,9 +52,7 @@ class DefaultProjectTests(unittest.TestCase):
 
         second_run = start_service(self.instances, self.projects)
 
-        self.assertEqual(
-            second_run.default_environment.id, first_run.default_environment.id
-        )
+        self.assertEqual(second_run.default_environment.id, first_run.default_environment.id)
 
     def test_instances_before_and_after_a_restart_share_main(self) -> None:
         before = start_service(self.instances, self.projects).create_instance(
