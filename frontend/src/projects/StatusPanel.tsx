@@ -22,8 +22,8 @@ function PendingPanel() {
       <div className={styles.content}>
         <h2>Déploiement en cours</h2>
         <p>
-          L'URL publique s'affichera ici dès que le projet sera READY. Tu peux quitter la page : le
-          déploiement continue.
+          L'adresse de l'app s'affichera ici une fois le déploiement terminé. Tu peux fermer cette
+          page sans l'interrompre.
         </p>
       </div>
     </section>

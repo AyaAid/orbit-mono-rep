@@ -8,8 +8,8 @@ export default function NewProjectPage() {
   return (
     <Page>
       <PageHeader title="Déployer un dépôt" breadcrumb="Nouveau projet">
-        Orbit clone le dépôt, construit l'image Docker et la déploie sur le cluster avec sa propre
-        base PostgreSQL.
+        Choisis le dépôt Git à mettre en ligne. Orbit le construit et le lance sur le cluster, avec
+        sa propre base PostgreSQL.
       </PageHeader>
       <div className={styles.layout}>
         <ProjectForm />
