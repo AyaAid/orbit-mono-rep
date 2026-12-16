@@ -57,6 +57,10 @@ jobs:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
       - run: uv sync --locked
+      - name: format
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
       - name: build
         run: |
           uv run python -m compileall -q src
