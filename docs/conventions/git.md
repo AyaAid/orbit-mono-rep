@@ -11,13 +11,6 @@ Ces règles s'appliquent à tout le dépôt, frontend et backend.
 
 On ne pousse jamais directement sur `main` ni sur `dev` : tout passe par une PR. `dev` rejoint `main` par une PR, à la fin d'un sprint ou avant une démonstration.
 
-## Une story, une branche, une PR
-
-1. Crée ta branche à partir de `dev` à jour.
-2. Travaille, committe, pousse.
-3. Ouvre une PR vers `dev`.
-4. Une fois relue et approuvée, la PR est fusionnée en **conservant ses commits** (« Create a merge commit »).
-
 ## Nom des branches
 
 ```
