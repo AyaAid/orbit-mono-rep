@@ -23,7 +23,7 @@ class Deployer:
         return None
 
     def wait_until_ready(self, instance: Instance) -> DeploymentResult:
-        return DeploymentResult(url="http://localhost:49152")
+        return DeploymentResult(namespace="default-main", url="http://localhost:49152")
 
 
 def start_service(
