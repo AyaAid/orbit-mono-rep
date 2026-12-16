@@ -80,9 +80,7 @@ class InstanceService:
     def project_id_of(self, instance: Instance) -> str:
         project = self._projects.get_by_environment(instance.environment_id)
         if project is None:
-            raise LookupError(
-                f"Environment {instance.environment_id} belongs to no project"
-            )
+            raise LookupError(f"Environment {instance.environment_id} belongs to no project")
         return project.id
 
     def create_instance(

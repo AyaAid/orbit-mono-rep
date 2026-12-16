@@ -51,6 +51,16 @@ uv run --directory src uvicorn api.main:create_app --factory --reload
 Open <http://localhost:8000/docs> to explore and call the API. The root
 endpoint is available at <http://localhost:8000/>.
 
+## Format and lint
+
+```shell
+uv run ruff format .
+uv run ruff check --fix .
+```
+
+From the repository root, `make format` and `make check` run Prettier for the
+frontend and ruff for the backend.
+
 ## Run the tests
 
 ```shell

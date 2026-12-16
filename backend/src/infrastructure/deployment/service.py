@@ -147,14 +147,10 @@ class DeploymentService:
             if process.poll() is not None:
                 stderr = process.stderr.read() if process.stderr else ""
                 self._port_forwards.pop(instance.id, None)
-                raise DeploymentResourceError(
-                    f"kubectl port-forward failed: {stderr.strip()}"
-                )
+                raise DeploymentResourceError(f"kubectl port-forward failed: {stderr.strip()}")
 
             try:
-                with socket.create_connection(
-                    ("127.0.0.1", local_port), timeout=0.2
-                ):
+                with socket.create_connection(("127.0.0.1", local_port), timeout=0.2):
                     return DeploymentResult(
                         namespace=namespace,
                         url=f"http://localhost:{local_port}",
@@ -163,9 +159,7 @@ class DeploymentService:
                 time.sleep(0.1)
 
         self.stop_port_forward(instance.id)
-        raise DeploymentTimeoutError(
-            f"Port forwarding did not start on localhost:{local_port}."
-        )
+        raise DeploymentTimeoutError(f"Port forwarding did not start on localhost:{local_port}.")
 
     def stop_port_forward(self, instance_id: str) -> None:
         process = self._port_forwards.pop(instance_id, None)
@@ -216,9 +210,7 @@ class DeploymentService:
         if result.returncode:
             detail = result.stderr.strip() or result.stdout.strip()
             error_cls = failure_cls or (
-                DeploymentImageError
-                if _is_image_error(detail)
-                else DeploymentResourceError
+                DeploymentImageError if _is_image_error(detail) else DeploymentResourceError
             )
             raise error_cls(f"Command {' '.join(command)} failed: {detail}")
 

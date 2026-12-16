@@ -179,8 +179,7 @@ def _load_project(connection: psycopg.Connection, project_id: str) -> Project | 
     environments = [
         Environment(id=environment_id, name=name, project_id=owner_id)
         for environment_id, owner_id, name in connection.execute(
-            "SELECT id, project_id, name FROM environments"
-            " WHERE project_id = %s ORDER BY name",
+            "SELECT id, project_id, name FROM environments WHERE project_id = %s ORDER BY name",
             (project_id,),
         )
     ]

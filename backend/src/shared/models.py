@@ -4,7 +4,6 @@ from dataclasses import dataclass, field
 from enum import Enum
 from uuid import uuid4
 
-
 MAIN_ENVIRONMENT_NAME = "main"
 
 
