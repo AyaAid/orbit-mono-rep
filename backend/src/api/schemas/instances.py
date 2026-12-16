@@ -1,12 +1,31 @@
-from pydantic import BaseModel, Field
+from urllib.parse import urlsplit
+
+from pydantic import BaseModel, Field, field_validator
 
 from shared import Instance, InstanceStatus, redact_secrets
 
+DEFAULT_PORT = 8000
+
 
 class CreateInstanceRequest(BaseModel):
-    name: str = Field(min_length=1, max_length=63)
+    name: str = Field(min_length=1, max_length=63, pattern=r"^[a-z0-9-]+$")
     repository_url: str = Field(min_length=1)
-    port: int = Field(default=8000, ge=1, le=65535)
+    port: int = Field(default=DEFAULT_PORT, ge=1, le=65535)
+
+    @field_validator("repository_url")
+    @classmethod
+    def repository_url_must_be_http_git_url(cls, value: str) -> str:
+        value = value.strip()
+        try:
+            parts = urlsplit(value)
+            hostname = parts.hostname
+        except ValueError:
+            raise ValueError("repository_url must be a valid URL") from None
+        if parts.scheme.lower() not in {"http", "https"}:
+            raise ValueError("repository_url must be an http(s) Git URL")
+        if not hostname:
+            raise ValueError("repository_url must include a host")
+        return value
 
 
 class InstanceResponse(BaseModel):
