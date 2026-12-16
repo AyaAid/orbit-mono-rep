@@ -35,7 +35,10 @@ class InstanceServiceTests(unittest.TestCase):
                 if instance.status is not InstanceStatus.STARTING:
                     raise AssertionError("instance must be STARTING before readiness")
                 statuses.append(instance.status)
-                return DeploymentResult(url="http://localhost:8000")
+                return DeploymentResult(
+                    namespace="demo-abc12345",
+                    url="http://localhost:8000",
+                )
 
         repository = InMemoryInstanceRepository()
         service = InstanceService(
@@ -111,7 +114,10 @@ class InstanceServiceTests(unittest.TestCase):
                 return None
 
             def wait_until_ready(self, instance: Instance) -> DeploymentResult:
-                return DeploymentResult(url="http://localhost:8000")
+                return DeploymentResult(
+                    namespace="demo-abc12345",
+                    url="http://localhost:8000",
+                )
 
         service = InstanceService(
             Builder(),
