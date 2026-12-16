@@ -139,12 +139,9 @@ class InstanceServiceStorageTests(unittest.TestCase):
 
     def test_failed_instance_error_hides_url_credentials(self) -> None:
         cases = {
-            "git clone https://user:s3cr3t-token@example.com/demo.git failed":
-                "git clone https://***@example.com/demo.git failed",
-            "DATABASE_URL=postgresql://app:password@postgres:5432/app":
-                "DATABASE_URL=postgresql://***@postgres:5432/app",
-            "git clone https://example.com/demo.git failed":
-                "git clone https://example.com/demo.git failed",
+            "git clone https://user:s3cr3t-token@example.com/demo.git failed": "git clone https://***@example.com/demo.git failed",
+            "DATABASE_URL=postgresql://app:password@postgres:5432/app": "DATABASE_URL=postgresql://***@postgres:5432/app",
+            "git clone https://example.com/demo.git failed": "git clone https://example.com/demo.git failed",
         }
         for message, expected in cases.items():
             with self.subTest(message=message):

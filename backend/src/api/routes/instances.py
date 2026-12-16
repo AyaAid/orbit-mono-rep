@@ -6,7 +6,6 @@ from api.schemas.instances import CreateInstanceRequest, InstanceResponse
 from application.instance_service import InstanceService
 from shared import BuildError, DeploymentError, InstanceNotFoundError
 
-
 InstanceId = Annotated[str, Path(pattern=r"^[0-9a-f]{32}$")]
 
 

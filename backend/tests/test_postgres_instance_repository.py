@@ -31,16 +31,11 @@ def make_instance(**changes: object) -> Instance:
 class PostgresInstanceRepositoryTests(unittest.TestCase):
     def setUp(self) -> None:
         with psycopg.connect(TEST_DATABASE_URL, autocommit=True) as connection:
-            connection.execute(
-                "DROP TABLE IF EXISTS instances, environments, projects"
-            )
+            connection.execute("DROP TABLE IF EXISTS instances, environments, projects")
             create_schema(connection)
+            connection.execute("INSERT INTO projects (id, name) VALUES ('default', 'default')")
             connection.execute(
-                "INSERT INTO projects (id, name) VALUES ('default', 'default')"
-            )
-            connection.execute(
-                "INSERT INTO environments (id, project_id, name)"
-                " VALUES (%s, 'default', 'main')",
+                "INSERT INTO environments (id, project_id, name) VALUES (%s, 'default', 'main')",
                 (ENVIRONMENT_ID,),
             )
         self.pool = ConnectionPool(TEST_DATABASE_URL, min_size=1, max_size=2)
@@ -87,9 +82,7 @@ class PostgresInstanceRepositoryTests(unittest.TestCase):
 
         instance.status = InstanceStatus.BUILDING
 
-        self.assertEqual(
-            self.repository.get(INSTANCE_ID).status, InstanceStatus.QUEUED
-        )
+        self.assertEqual(self.repository.get(INSTANCE_ID).status, InstanceStatus.QUEUED)
 
     def test_every_status_can_be_stored(self) -> None:
         for status in InstanceStatus:
