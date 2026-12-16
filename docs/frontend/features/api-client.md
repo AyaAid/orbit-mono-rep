@@ -38,7 +38,7 @@ Activé par `VITE_USE_MOCK=true`. Le statut avance d'une étape toutes les 3 sec
 
 ## Limites actuelles du backend
 
-Le client appelle les routes canoniques `POST /instances` et `GET /instances/{id}`, et non plus les alias `/projects` que le backend garde seulement comme dépréciés. `POST /instances` attend la fin du déploiement et répond 502 en cas d'échec. `GET /instances/{id}` renvoie l'état courant de l'instance, avec 404 si l'identifiant est inconnu et 422 s'il est mal formé. Les instances sont gardées en mémoire par le backend : elles disparaissent quand il redémarre.
+Le client appelle les routes canoniques `POST /instances` et `GET /instances/{id}`, et non plus les alias `/projects` que le backend garde seulement comme dépréciés. `POST /instances` attend la fin du déploiement et répond 502 en cas d'échec. `GET /instances/{id}` renvoie l'état courant de l'instance, avec 404 si l'identifiant est inconnu et 422 s'il est mal formé. Les instances sont persistées par le backend dans PostgreSQL : elles survivent à son redémarrage.
 
 ## Fonctions
 

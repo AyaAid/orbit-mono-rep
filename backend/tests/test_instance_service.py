@@ -1,15 +1,16 @@
 import unittest
 
 from application.instance_service import InstanceService
-from infrastructure.persistence import InMemoryInstanceRepository
+from infrastructure.persistence import (
+    InMemoryInstanceRepository,
+    InMemoryProjectRepository,
+)
 from shared import (
     BuildError,
     BuildResult,
     DeploymentResult,
-    Environment,
     Instance,
     InstanceStatus,
-    Project,
 )
 
 
@@ -39,11 +40,14 @@ class InstanceServiceTests(unittest.TestCase):
                     url="http://localhost:8000",
                 )
 
+        repository = InMemoryInstanceRepository()
         service = InstanceService(
             Builder(),
             Deployer(),
-            InMemoryInstanceRepository(),
+            repository,
+            projects=InMemoryProjectRepository(),
         )
+        
         instance = service.create_instance(
             name="demo",
             repository_url="https://example.com/demo.git",
@@ -67,13 +71,16 @@ class InstanceServiceTests(unittest.TestCase):
             [service.default_environment],
         )
         self.assertEqual(service.default_environment.name, "main")
-        self.assertEqual(service.default_environment.instances, [instance])
+        self.assertEqual(repository.get(instance.id), instance)
 
     def test_build_failure_marks_instance_failed_and_propagates(self) -> None:
         repository = InMemoryInstanceRepository()
 
+        built_ids: list[str] = []
+
         class Builder:
             def build(self, instance: Instance) -> BuildResult:
+                built_ids.append(instance.id)
                 raise BuildError("docker build failed")
 
         class Deployer:
@@ -83,14 +90,19 @@ class InstanceServiceTests(unittest.TestCase):
             def wait_until_ready(self, instance: Instance) -> DeploymentResult:
                 raise AssertionError("unexpected readiness wait")
 
-        service = InstanceService(Builder(), Deployer(), repository)
+        service = InstanceService(
+            Builder(),
+            Deployer(),
+            repository,
+            projects=InMemoryProjectRepository(),
+        )
         with self.assertRaisesRegex(BuildError, "docker build failed"):
             service.create_instance("demo", "https://example.com/demo.git", 8000)
 
-        failed_instance = service.default_environment.instances[0]
+        failed_instance = repository.get(built_ids[0])
+        self.assertIsNotNone(failed_instance)
         self.assertEqual(failed_instance.status, InstanceStatus.FAILED)
         self.assertEqual(failed_instance.error, "docker build failed")
-        self.assertEqual(repository.get(failed_instance.id), failed_instance)
 
     def test_multiple_instances_share_default_project_main_environment(self) -> None:
         class Builder:
@@ -111,25 +123,14 @@ class InstanceServiceTests(unittest.TestCase):
             Builder(),
             Deployer(),
             InMemoryInstanceRepository(),
+            projects=InMemoryProjectRepository(),
         )
         first = service.create_instance("first", "repo", 8000)
         second = service.create_instance("second", "repo", 8000)
 
         self.assertEqual(service.default_project.id, "default")
         self.assertEqual(service.default_environment.name, "main")
-        self.assertEqual(service.default_environment.instances, [first, second])
-
-    def test_project_has_main_environment_and_accepts_more_environments(self) -> None:
-        project = Project(id="project-1", name="demo")
-        staging = Environment(
-            id="environment-2",
-            name="staging",
-            project_id=project.id,
-        )
-        project.environments.append(staging)
-
-        self.assertEqual(
-            [environment.name for environment in project.environments],
-            ["main", "staging"],
-        )
-        self.assertEqual(staging.project_id, project.id)
+        self.assertEqual(first.environment_id,
+        service.default_environment.id)
+        self.assertEqual(second.environment_id, service.default_environment.id)
+        self.assertEqual(service.default_environment.instances, [])

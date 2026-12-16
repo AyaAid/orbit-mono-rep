@@ -1,4 +1,3 @@
-import re
 from typing import Protocol
 from uuid import uuid4
 
@@ -7,16 +6,11 @@ from shared import (
     BuildResult,
     DeploymentError,
     DeploymentResult,
-    Environment,
     Instance,
     InstanceNotFoundError,
     InstanceStatus,
     Project,
-)
-
-
-_URL_CREDENTIALS = re.compile(
-    r"(?P<scheme>[a-zA-Z][a-zA-Z0-9+.-]*://)[^/\s@]+@"
+    redact_secrets,
 )
 
 
@@ -36,22 +30,47 @@ class InstanceRepository(Protocol):
     def save(self, instance: Instance) -> None: ...
 
 
+class ProjectRepository(Protocol):
+    def get(self, project_id: str) -> Project | None: ...
+
+    def save(self, project: Project) -> None: ...
+
+    def get_by_environment(self, environment_id: str) -> Project | None: ...
+
+
+DEFAULT_PROJECT_ID = "default"
+
+
 class InstanceService:
     def __init__(
         self,
         builder: InstanceBuilder,
         deployer: InstanceDeployer,
         repository: InstanceRepository,
+        *,
+        projects: ProjectRepository,
     ) -> None:
         self._builder = builder
         self._deployer = deployer
         self._repository = repository
-        self.default_project = Project(id="default", name="default")
-        self.default_environment: Environment = next(
-            environment
-            for environment in self.default_project.environments
-            if environment.name == "main"
-        )
+        self._projects = projects
+        self.default_project = self._load_or_create_default_project()
+        self.default_environment = self.default_project.main_environment
+
+    def _load_or_create_default_project(self) -> Project:
+        project = self._projects.get(DEFAULT_PROJECT_ID)
+        if project is None:
+            project = Project.create(name="default", project_id=DEFAULT_PROJECT_ID)
+            self._projects.save(project)
+        return project
+
+    def project_id_of(self, instance: Instance) -> str:
+        project = self._projects.get_by_environment(instance.environment_id)
+        if project is None:
+            raise LookupError(
+                f"Environment {instance.environment_id} belongs to no project"
+            )
+        return project.id
 
     def create_instance(
         self,
@@ -66,7 +85,6 @@ class InstanceService:
             port=port,
             environment_id=self.default_environment.id,
         )
-        self.default_environment.instances.append(instance)
         self._repository.save(instance)
         try:
             self._set_status(instance, InstanceStatus.BUILDING)
@@ -79,7 +97,7 @@ class InstanceService:
             instance.url = deployment_result.url
             self._set_status(instance, InstanceStatus.READY)
         except (BuildError, DeploymentError) as exc:
-            instance.error = _redact_secrets(str(exc))
+            instance.error = redact_secrets(str(exc))
             self._set_status(instance, InstanceStatus.FAILED)
             raise
 
@@ -94,7 +112,3 @@ class InstanceService:
     def _set_status(self, instance: Instance, status: InstanceStatus) -> None:
         instance.status = status
         self._repository.save(instance)
-
-
-def _redact_secrets(message: str) -> str:
-    return _URL_CREDENTIALS.sub(r"\g<scheme>***@", message)

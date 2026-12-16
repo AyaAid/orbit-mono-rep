@@ -20,10 +20,11 @@ Le contrat décrit le comportement actuellement implémenté :
 | Sujet | Comportement |
 |---|---|
 | Création | `POST /instances` attend la fin du build et du déploiement avant de répondre |
-| Statuts | Les six statuts sont suivis et persistés en mémoire |
+| Statuts | Les six statuts sont suivis et persistés dans PostgreSQL |
 | Lecture | `GET /instances/{id}` renvoie l'état sauvegardé de l'instance |
 | Échecs | L'état `FAILED` et l'erreur sont sauvegardés; la création répond `502` |
 | URL | Adresse locale via `kubectl port-forward` |
+| Secrets | Les identifiants de `repository_url` sont masqués (`***@`) dans les réponses |
 
 Les chemins `/projects` restent disponibles comme alias dépréciés pour le
 frontend existant. Voir aussi `backend/README.md` pour la documentation backend.

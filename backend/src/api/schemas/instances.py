@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from shared import Instance, InstanceStatus
+from shared import Instance, InstanceStatus, redact_secrets
 
 
 class CreateInstanceRequest(BaseModel):
@@ -25,7 +25,7 @@ class InstanceResponse(BaseModel):
         return cls(
             id=instance.id,
             name=instance.name,
-            repository_url=instance.repository_url,
+            repository_url=redact_secrets(instance.repository_url),
             environment_id=instance.environment_id,
             project_id=project_id,
             status=instance.status,

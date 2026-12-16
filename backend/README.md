@@ -5,8 +5,8 @@ Docker image, loads it into Minikube, deploys it, waits for it to become ready,
 and returns a local URL.
 
 This is a synchronous local proof of concept: the request stays open while the
-image is built and the app starts. It does not use a registry, database, or
-Ingress: project state is kept in memory and lost when the API restarts.
+image is built and the app starts. Project and instance state is stored in
+PostgreSQL. It does not use a registry or Ingress.
 
 ## Requirements
 
@@ -14,21 +14,57 @@ To run the API:
 
 - Python 3.12 or newer
 - [uv](https://docs.astral.sh/uv/)
+- A PostgreSQL database (Docker Compose file provided in `infra/`)
 
 To deploy instances, also install Git, Docker, Minikube, and `kubectl`. Keep
 these tools available on `PATH` in the same environment as the API.
 
+## Database
+
+Start the development PostgreSQL from the repository root:
+
+```shell
+docker compose -f infra/docker-compose.yml up -d
+```
+
+The API reads its connection from the `DATABASE_URL` environment variable and
+refuses to start without it. Tables are created at startup if they do not
+exist:
+
+```shell
+export DATABASE_URL=postgresql://orbit:orbit-dev-password@localhost:5432/orbit
+```
+
+`orbit-dev-password` is the local default; set `POSTGRES_PASSWORD` before
+`docker compose up` to use another one.
+
 ## Run locally
 
-From the repository root, install the locked dependencies and start the API:
+From the `backend/` directory, install the locked dependencies and start the
+API (with `DATABASE_URL` set):
 
 ```shell
 uv sync
-uv run --directory src uvicorn api.main:app --reload
+uv run --directory src uvicorn api.main:create_app --factory --reload
 ```
 
 Open <http://localhost:8000/docs> to explore and call the API. The root
 endpoint is available at <http://localhost:8000/>.
+
+## Run the tests
+
+```shell
+uv run --directory src python -m unittest discover -s ../tests
+```
+
+PostgreSQL tests are skipped unless `TEST_DATABASE_URL` points to a dedicated
+test database. They drop and recreate the tables, so never point it at the
+development database:
+
+```shell
+docker compose -f ../infra/docker-compose.yml exec postgres createdb -U orbit orbit_test
+export TEST_DATABASE_URL=postgresql://orbit:orbit-dev-password@localhost:5432/orbit_test
+```
 
 ## Backend structure
 
@@ -38,7 +74,8 @@ The source is split into layers:
 - `application/` coordinates instance creation and owns instance status changes.
 - `shared/` contains the project, environment, instance, and result models,
   instance status, and shared errors.
-- `infrastructure/` implements Git cloning, image builds, and deployment.
+- `infrastructure/` implements Git cloning, image builds, deployment, and
+  PostgreSQL persistence.
 
 The API is the composition root: it injects infrastructure services into the
 application service. The application layer does not depend on FastAPI or
@@ -54,8 +91,8 @@ minikube start --driver=docker
 
 The Git repository must contain a `Dockerfile` at its root. The app is assumed
 to listen on port `8000`; pass `port` if it listens on a different port.
-Each backend service starts with an in-memory `default` project and its `main`
-environment. New deployments are represented as instances in that environment.
+At startup the API loads the `default` project and its `main` environment
+from the database, creating them on the first start. New deployments are represented as instances in that environment.
 Submit a request to `/instances` from the interactive API docs, with `curl`:
 
 ```bash
@@ -101,8 +138,9 @@ environment IDs:
 }
 ```
 
-The default project and environment are currently held in memory and are not
-persistent. The returned URL uses a local `kubectl port-forward`, so open it on
+Credentials in `repository_url` (`https://user:token@…`) are returned as
+`https://***@…`. **The token is stored in plain text in the database**: the
+build needs the full URL to clone a private repository. The returned URL uses a local `kubectl port-forward`, so open it on
 the same machine/environment where the API is running. The API reports Git,
 image-build, and Kubernetes errors as HTTP `502` details.
 
