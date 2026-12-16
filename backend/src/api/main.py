@@ -49,17 +49,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         pool.close()
 
-    app = FastAPI(title="Orbit API", lifespan=lifespan)
-    app.include_router(
-        create_instances_router(
-            InstanceService(
-                builder=BuildService(),
-                deployer=DeploymentService(),
-                repository=PostgresInstanceRepository(pool),
-                projects=PostgresProjectRepository(pool),
-            )
-        )
+    instance_service = InstanceService(
+        builder=BuildService(),
+        deployer=DeploymentService(),
+        repository=PostgresInstanceRepository(pool),
+        projects=PostgresProjectRepository(pool),
     )
+    instance_service.fail_interrupted_instances()
+
+    app = FastAPI(title="Orbit API", lifespan=lifespan)
+    app.include_router(create_instances_router(instance_service))
 
     @app.get("/")
     async def root() -> dict[str, str]:

@@ -51,13 +51,15 @@ class CreateInstanceValidationTests(unittest.TestCase):
     def test_port_is_optional_and_defaults_to_8000(self) -> None:
         response = self.post()
 
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.json()["url"], "http://localhost:8000")
+        self.assertEqual(response.status_code, 202)
+        stored = self.repository.get(response.json()["id"])
+        self.assertEqual(stored.port, 8000)
+        self.assertEqual(stored.url, "http://localhost:8000")
 
     def test_accepts_lowercase_digits_and_hyphens_in_name(self) -> None:
         for name in ("demo", "my-app-2", "a", "123", "a" * 63):
             with self.subTest(name=name):
-                self.assertEqual(self.post(name=name).status_code, 201)
+                self.assertEqual(self.post(name=name).status_code, 202)
 
     def test_rejects_invalid_name(self) -> None:
         for name in ("Demo", "my_app", "my app", "démo", "app/../x", "", "a" * 64):
@@ -72,7 +74,7 @@ class CreateInstanceValidationTests(unittest.TestCase):
             f"  {VALID_URL}  ",
         ):
             with self.subTest(url=url):
-                self.assertEqual(self.post(repository_url=url).status_code, 201)
+                self.assertEqual(self.post(repository_url=url).status_code, 202)
 
     def test_rejects_non_http_repository_url(self) -> None:
         for url in (

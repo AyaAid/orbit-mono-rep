@@ -55,7 +55,7 @@ class RecordingRepository(InMemoryInstanceRepository):
 
 
 class InstanceServiceStorageTests(unittest.TestCase):
-    def test_create_instance_saves_every_status(self) -> None:
+    def test_run_instance_saves_every_status(self) -> None:
         repository = RecordingRepository()
         service = InstanceService(
             FakeBuilder(),
@@ -69,6 +69,7 @@ class InstanceServiceStorageTests(unittest.TestCase):
             repository_url="https://example.com/demo.git",
             port=8000,
         )
+        service.run_instance(instance.id)
 
         self.assertEqual(
             [saved.status for saved in repository.saved],
@@ -80,7 +81,7 @@ class InstanceServiceStorageTests(unittest.TestCase):
                 InstanceStatus.READY,
             ],
         )
-        self.assertEqual(repository.get(instance.id), instance)
+        self.assertEqual(repository.get(instance.id).status, InstanceStatus.READY)
 
     def test_failed_instance_is_saved_with_its_error(self) -> None:
         repository = RecordingRepository()
@@ -91,12 +92,12 @@ class InstanceServiceStorageTests(unittest.TestCase):
             projects=InMemoryProjectRepository(),
         )
 
-        with self.assertRaises(BuildError):
-            service.create_instance(
-                name="demo",
-                repository_url="https://example.com/demo.git",
-                port=8000,
-            )
+        instance = service.create_instance(
+            name="demo",
+            repository_url="https://example.com/demo.git",
+            port=8000,
+        )
+        service.run_instance(instance.id)
 
         stored = repository.get(repository.saved[-1].id)
         self.assertEqual(stored.status, InstanceStatus.FAILED)
@@ -156,12 +157,12 @@ class InstanceServiceStorageTests(unittest.TestCase):
                     projects=InMemoryProjectRepository(),
                 )
 
-                with self.assertRaises(BuildError):
-                    service.create_instance(
-                        name="demo",
-                        repository_url="https://example.com/demo.git",
-                        port=8000,
-                    )
+                instance = service.create_instance(
+                    name="demo",
+                    repository_url="https://example.com/demo.git",
+                    port=8000,
+                )
+                service.run_instance(instance.id)
 
                 stored = repository.get(repository.saved[-1].id)
                 self.assertEqual(stored.error, expected)

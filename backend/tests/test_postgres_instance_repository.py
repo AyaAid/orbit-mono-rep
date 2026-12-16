@@ -56,6 +56,15 @@ class PostgresInstanceRepositoryTests(unittest.TestCase):
                 (instance_id,),
             ).fetchone()
 
+    def test_list_by_status_returns_only_matching_instances(self) -> None:
+        self.repository.save(make_instance(id="b" * 32, status=InstanceStatus.BUILDING))
+        self.repository.save(make_instance(id="c" * 32, status=InstanceStatus.READY))
+        self.repository.save(make_instance())
+
+        found = self.repository.list_by_status([InstanceStatus.BUILDING, InstanceStatus.QUEUED])
+
+        self.assertEqual({instance.id for instance in found}, {"b" * 32, INSTANCE_ID})
+
     def test_get_returns_none_for_unknown_id(self) -> None:
         self.assertIsNone(self.repository.get(INSTANCE_ID))
 

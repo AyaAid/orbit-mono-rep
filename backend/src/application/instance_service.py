@@ -1,3 +1,5 @@
+import logging
+from collections.abc import Iterable
 from typing import Protocol
 from uuid import uuid4
 
@@ -29,6 +31,8 @@ class InstanceRepository(Protocol):
 
     def save(self, instance: Instance) -> None: ...
 
+    def list_by_status(self, statuses: Iterable[InstanceStatus]) -> list[Instance]: ...
+
 
 class ProjectRepository(Protocol):
     def get(self, project_id: str) -> Project | None: ...
@@ -39,6 +43,15 @@ class ProjectRepository(Protocol):
 
 
 DEFAULT_PROJECT_ID = "default"
+INTERRUPTED_STATUSES = (
+    InstanceStatus.BUILDING,
+    InstanceStatus.DEPLOYING,
+    InstanceStatus.STARTING,
+)
+INTERRUPTED_ERROR = "Interrupted by an API restart."
+UNEXPECTED_ERROR = "Unexpected error during deployment."
+
+logger = logging.getLogger(__name__)
 
 
 class InstanceService:
@@ -86,6 +99,10 @@ class InstanceService:
             environment_id=self.default_environment.id,
         )
         self._repository.save(instance)
+        return instance
+
+    def run_instance(self, instance_id: str) -> None:
+        instance = self.get_instance(instance_id)
         try:
             self._set_status(instance, InstanceStatus.BUILDING)
             build_result = self._builder.build(instance)
@@ -97,11 +114,14 @@ class InstanceService:
             instance.url = deployment_result.url
             self._set_status(instance, InstanceStatus.READY)
         except (BuildError, DeploymentError) as exc:
-            instance.error = redact_secrets(str(exc))
-            self._set_status(instance, InstanceStatus.FAILED)
-            raise
+            self._fail(instance, redact_secrets(str(exc)))
+        except Exception:
+            logger.exception("Unexpected error while running instance %s", instance.id)
+            self._fail(instance, UNEXPECTED_ERROR)
 
-        return instance
+    def fail_interrupted_instances(self) -> None:
+        for instance in self._repository.list_by_status(INTERRUPTED_STATUSES):
+            self._fail(instance, INTERRUPTED_ERROR)
 
     def get_instance(self, instance_id: str) -> Instance:
         instance = self._repository.get(instance_id)
@@ -112,3 +132,7 @@ class InstanceService:
     def _set_status(self, instance: Instance, status: InstanceStatus) -> None:
         instance.status = status
         self._repository.save(instance)
+
+    def _fail(self, instance: Instance, error: str) -> None:
+        instance.error = error
+        self._set_status(instance, InstanceStatus.FAILED)

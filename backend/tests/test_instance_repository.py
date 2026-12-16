@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 
 from infrastructure.persistence import InMemoryInstanceRepository
 from shared import Instance, InstanceStatus
@@ -41,3 +42,15 @@ class InMemoryInstanceRepositoryTests(unittest.TestCase):
 
         repository.save(instance)
         self.assertEqual(repository.get(INSTANCE_ID).status, InstanceStatus.BUILDING)
+
+    def test_list_by_status_returns_only_matching_instances(self) -> None:
+        repository = InMemoryInstanceRepository()
+        building = replace(make_instance(), id="b" * 32, status=InstanceStatus.BUILDING)
+        ready = replace(make_instance(), id="c" * 32, status=InstanceStatus.READY)
+        repository.save(building)
+        repository.save(ready)
+        repository.save(make_instance())
+
+        found = repository.list_by_status([InstanceStatus.BUILDING, InstanceStatus.QUEUED])
+
+        self.assertEqual({instance.id for instance in found}, {"b" * 32, INSTANCE_ID})

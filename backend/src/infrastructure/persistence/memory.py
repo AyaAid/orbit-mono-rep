@@ -1,8 +1,9 @@
+from collections.abc import Iterable
 from copy import deepcopy
 from dataclasses import replace
 from threading import Lock
 
-from shared import Instance, Project
+from shared import Instance, InstanceStatus, Project
 
 
 class InMemoryInstanceRepository:
@@ -18,6 +19,11 @@ class InMemoryInstanceRepository:
     def save(self, instance: Instance) -> None:
         with self._lock:
             self._instances[instance.id] = replace(instance)
+
+    def list_by_status(self, statuses: Iterable[InstanceStatus]) -> list[Instance]:
+        wanted = set(statuses)
+        with self._lock:
+            return [replace(i) for i in self._instances.values() if i.status in wanted]
 
 
 class InMemoryProjectRepository:

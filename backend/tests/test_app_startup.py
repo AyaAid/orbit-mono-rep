@@ -53,6 +53,46 @@ class AppWithDatabaseTests(unittest.TestCase):
             self.assertEqual(client.get("/").status_code, 200)
             self.assertEqual(client.get(f"/instances/{'f' * 32}").status_code, 404)
 
+    def test_startup_fails_instances_left_in_an_intermediate_status(self) -> None:
+        from api.main import create_app, open_database
+        from infrastructure.persistence.postgres import (
+            PostgresInstanceRepository,
+            PostgresProjectRepository,
+        )
+        from shared import Instance, InstanceStatus
+
+        pool = open_database(TEST_DATABASE_URL)
+        try:
+            with pool.connection() as connection:
+                connection.execute("DROP TABLE IF EXISTS instances, environments, projects")
+                from infrastructure.persistence.postgres import create_schema
+
+                create_schema(connection)
+            default = PostgresProjectRepository(pool)
+            from application.instance_service import InstanceService
+
+            service = InstanceService(
+                object(), object(), PostgresInstanceRepository(pool), projects=default
+            )
+            stuck = Instance(
+                id="a" * 32,
+                name="demo",
+                repository_url="repo",
+                port=8000,
+                environment_id=service.default_environment.id,
+                status=InstanceStatus.BUILDING,
+            )
+            PostgresInstanceRepository(pool).save(stuck)
+        finally:
+            pool.close()
+
+        app = create_app(Settings(database_url=TEST_DATABASE_URL))
+        with TestClient(app) as client:
+            body = client.get(f"/instances/{'a' * 32}").json()
+
+        self.assertEqual(body["status"], "FAILED")
+        self.assertEqual(body["error"], "Interrupted by an API restart.")
+
 
 if __name__ == "__main__":
     unittest.main()
