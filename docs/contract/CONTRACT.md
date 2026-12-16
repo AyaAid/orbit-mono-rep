@@ -142,9 +142,14 @@ Request:
 }
 ```
 
-`name` is required and must contain 1–63 characters. `repository_url` is
-required and must be non-empty. `port` is an integer from 1 through 65535 and
-defaults to 8000.
+| Field | Required | Rule |
+|---|---|---|
+| `name` | yes | 1–63 characters, only lowercase letters, digits and hyphens (`[a-z0-9-]`). It is used in the image and namespace names. |
+| `repository_url` | yes | A Git URL using `http` or `https`, with a host. Surrounding whitespace is trimmed. `ssh`, `git@…`, `file://` and local paths are rejected. |
+| `port` | no | Integer from 1 through 65535. **Defaults to `8000`** when omitted. |
+
+Invalid fields are rejected with HTTP `422 Unprocessable Entity` before any
+instance is created or saved.
 
 On success, the endpoint responds with HTTP `201 Created`:
 
