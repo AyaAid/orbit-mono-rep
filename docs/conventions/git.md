@@ -94,7 +94,7 @@ Chaque PR vers `dev` ou `main` lance le workflow `.github/workflows/ci.yml`. Une
 |---|---|---|
 | `frontend` | formatage Prettier, lint, types et build du dossier `frontend/` | oui |
 | `docs` | build du site de documentation, donc liens cassés et erreurs de syntaxe | oui |
-| `backend` | installation des dépendances verrouillées, build (compilation et import de l'application) et tests du dossier `backend/` | oui |
+| `backend` | installation des dépendances verrouillées, formatage et lint ruff, build (compilation et import de l'application) et tests du dossier `backend/` | oui |
 
 ### Les lancer en local avant de pousser
 
@@ -111,6 +111,8 @@ Depuis `backend/` :
 
 ```bash
 uv sync --locked
+uv run ruff format --check .
+uv run ruff check .
 uv run python -m compileall -q src
 PYTHONPATH=src uv run python -c "import api.main"
 PYTHONPATH=src uv run python -m unittest discover -s tests
@@ -122,7 +124,14 @@ Depuis la racine du dépôt :
 npm run docs:build
 ```
 
-Si `format:check` échoue, `npm run format` corrige les fichiers automatiquement.
+Depuis la racine du dépôt, deux commandes couvrent les deux côtés (Prettier pour le frontend, ruff pour le backend) :
+
+```bash
+make check
+make format
+```
+
+`make check` vérifie le formatage sans rien modifier, `make format` corrige les fichiers automatiquement. Si `format:check` ou `ruff format --check` échoue, `make format` suffit.
 
 ### Quand un contrôle échoue
 

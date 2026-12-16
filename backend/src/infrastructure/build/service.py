@@ -1,10 +1,9 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from shared import BuildResult, Instance
-
 from infrastructure.build.docker import build_image
 from infrastructure.build.git import clone_repository
+from shared import BuildResult, Instance
 
 
 class BuildService:

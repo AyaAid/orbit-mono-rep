@@ -45,9 +45,7 @@ class ProjectRepositoryContract:
         self.assertEqual(stored.id, "default")
         self.assertEqual(stored.name, "default")
         self.assertEqual(environment_names(stored), ["main", "staging"])
-        self.assertEqual(
-            environments_by_name(stored)["main"], project.main_environment
-        )
+        self.assertEqual(environments_by_name(stored)["main"], project.main_environment)
 
     def test_saving_again_keeps_the_same_environment_ids(self) -> None:
         project = Project.create(name="default", project_id="default")
@@ -94,9 +92,7 @@ class InMemoryProjectRepositoryTests(ProjectRepositoryContract, unittest.TestCas
 class PostgresProjectRepositoryTests(ProjectRepositoryContract, unittest.TestCase):
     def setUp(self) -> None:
         with psycopg.connect(TEST_DATABASE_URL, autocommit=True) as connection:
-            connection.execute(
-                "DROP TABLE IF EXISTS instances, environments, projects"
-            )
+            connection.execute("DROP TABLE IF EXISTS instances, environments, projects")
             create_schema(connection)
         self.pool = ConnectionPool(TEST_DATABASE_URL, min_size=1, max_size=2)
         self.repository = PostgresProjectRepository(self.pool)

@@ -47,7 +47,7 @@ class InstanceServiceTests(unittest.TestCase):
             repository,
             projects=InMemoryProjectRepository(),
         )
-        
+
         instance = service.create_instance(
             name="demo",
             repository_url="https://example.com/demo.git",
@@ -130,7 +130,6 @@ class InstanceServiceTests(unittest.TestCase):
 
         self.assertEqual(service.default_project.id, "default")
         self.assertEqual(service.default_environment.name, "main")
-        self.assertEqual(first.environment_id,
-        service.default_environment.id)
+        self.assertEqual(first.environment_id, service.default_environment.id)
         self.assertEqual(second.environment_id, service.default_environment.id)
         self.assertEqual(service.default_environment.instances, [])
