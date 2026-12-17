@@ -6,7 +6,7 @@ import { isFinished } from './deployment';
 export const POLLING_INTERVAL_MS = 3000;
 
 /** The backend answers 422, not 404, when the identifier is not even a valid one. */
-const NOT_FOUND_STATUSES = [404, 422];
+export const NOT_FOUND_STATUSES = [404, 422];
 
 export type ProjectState =
   | { kind: 'loading' }

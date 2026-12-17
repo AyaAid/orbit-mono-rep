@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api, ApiError } from '../api/client';
 import type { FieldErrors, InstanceField } from '../types/instance';
+import { rememberProject } from './knownProjects';
 import { toCreateInstanceRequest, validateProjectForm, type ProjectFormValues } from './validation';
 
 function toFormError(error: unknown): string {
@@ -36,6 +37,7 @@ export function useCreateProject() {
     setIsSubmitting(true);
     try {
       const project = await api.createInstance(toCreateInstanceRequest(values));
+      rememberProject(project);
       if (isMounted.current) navigate(`/projects/${encodeURIComponent(project.id)}`);
     } catch (error) {
       const apiFieldErrors = error instanceof ApiError ? error.fieldErrors : {};

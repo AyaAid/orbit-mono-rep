@@ -8,7 +8,7 @@ L'utilisateur saisit le nom du projet, l'URL de son dépôt Git et, s'il le souh
 
 **Fichiers** : `frontend/src/pages/NewProjectPage.tsx`, `frontend/src/projects/ProjectForm.tsx`, `frontend/src/projects/useCreateProject.ts`, `frontend/src/projects/validation.ts`, `frontend/src/components/PipelinePanel.tsx` et les [composants partagés](./components.md)
 
-**Déroulement** : envoi du formulaire → `validateProjectForm` → `toCreateInstanceRequest` → `api.createInstance` → redirection vers `/projects/:id`.
+**Déroulement** : envoi du formulaire → `validateProjectForm` → `toCreateInstanceRequest` → `api.createInstance` → `rememberProject` → redirection vers `/projects/:id`.
 
 ## Règles de validation
 
@@ -58,12 +58,12 @@ La suite se passe sur la [page du projet](./project-detail.md).
 
 ### `useCreateProject()`
 **Fichier** : `frontend/src/projects/useCreateProject.ts`
-**Rôle** : regroupe la validation, l'envoi et la redirection.
+**Rôle** : regroupe la validation, l'envoi, la mémorisation du projet créé et la redirection.
 **Entrée** : aucune.
 **Sortie** : `fieldErrors` (`FieldErrors`), `formError`, `isSubmitting`, `submit(values)` et `clearFieldError(field)`.
 **Erreurs** : `submit` ne lève pas d'erreur : elles sont placées dans `fieldErrors` ou `formError`.
 **Utilisée par** : `ProjectForm`.
-**Appelle** : `validateProjectForm`, `toCreateInstanceRequest`, `api.createInstance`, navigation vers `/projects/:id`.
+**Appelle** : `validateProjectForm`, `toCreateInstanceRequest`, `api.createInstance`, `rememberProject`, navigation vers `/projects/:id`.
 
 ### `validateProjectForm(values)`
 **Fichier** : `frontend/src/projects/validation.ts`
