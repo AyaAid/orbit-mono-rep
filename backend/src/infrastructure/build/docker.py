@@ -1,11 +1,24 @@
+import logging
 import subprocess
 from pathlib import Path
 
 from shared import BuildError
 
+logger = logging.getLogger(__name__)
+
+SUMMARY_LINES = 3
+
 
 class ImageBuildError(BuildError):
     pass
+
+
+def _summarize_build_failure(detail: str) -> str:
+    lines = [line for line in detail.splitlines() if line.strip()]
+    errors = [line for line in lines if line.startswith("ERROR")]
+    if errors:
+        return errors[-1].removeprefix("ERROR:").strip()
+    return "\n".join(lines[-SUMMARY_LINES:])
 
 
 def build_image(repository_directory: Path, image: str) -> None:
@@ -33,4 +46,5 @@ def build_image(repository_directory: Path, image: str) -> None:
         raise ImageBuildError("Docker image build exceeded the 900-second time limit.") from exc
     if result.returncode:
         detail = result.stderr.strip() or result.stdout.strip()
-        raise ImageBuildError(f"Docker image build failed: {detail}")
+        logger.error("Docker build of %s failed:\n%s", image, detail)
+        raise ImageBuildError(f"Docker image build failed: {_summarize_build_failure(detail)}")
