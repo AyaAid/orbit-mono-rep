@@ -109,11 +109,11 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 
 ### `LoadError(props)`
 **Fichier** : `frontend/src/projects/LoadError.tsx`
-**Rôle** : bannière affichée quand le projet ne peut pas être chargé.
-**Entrée** : `httpStatus` (`number` ou `null`) et `onRetry`.
+**Rôle** : bannière affichée quand un projet, ou la liste des projets, ne peut pas être chargé.
+**Entrée** : `httpStatus` (`number` ou `null`), `onRetry` et `subject` (`'project'` par défaut, ou `'projects'` pour l'accueil, ce qui met le message au pluriel).
 **Sortie** : le message et le bouton « Réessayer ».
 **Erreurs** : aucune.
-**Utilisée par** : `ProjectPage`.
+**Utilisée par** : `ProjectPage`, `HomePage`.
 **Appelle** : `AlertBanner`, `Button`, `onRetry`.
 
 ## Internal helpers

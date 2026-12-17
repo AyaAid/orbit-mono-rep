@@ -59,11 +59,11 @@ Chaque composant a son style dans un fichier `.module.css` à côté de lui. `fr
 
 ### `ProjectRow(props)`
 **Fichier** : `frontend/src/components/ui/ProjectRow.tsx`
-**Rôle** : ligne de la liste des projets, prévue pour KAN-55.
+**Rôle** : ligne de la liste des projets de l'accueil.
 **Entrée** : `to`, `name`, `repositoryUrl`, `status` (`InstanceStatus`) et `date` (texte déjà mis en forme).
 **Sortie** : une ligne cliquable ; la date est masquée sur petit écran.
 **Erreurs** : aucune.
-**Utilisée par** : aucun écran pour l'instant.
+**Utilisée par** : `ProjectList`.
 **Appelle** : `StatusBadge`.
 
 ### `TopBar()`

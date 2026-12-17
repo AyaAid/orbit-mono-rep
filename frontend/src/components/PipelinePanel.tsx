@@ -3,17 +3,23 @@ import StatusBadge from './ui/StatusBadge';
 import styles from './PipelinePanel.module.css';
 
 const STEPS = [
-  { status: 'QUEUED', description: "Le projet est enregistré, l'API répond tout de suite." },
-  { status: 'BUILDING', description: 'Clone du dépôt, docker build, push vers le registry.' },
-  { status: 'DEPLOYING', description: 'Namespace, Secret et PostgreSQL dédiés.' },
-  { status: 'STARTING', description: 'Attente que la base et le backend soient prêts.' },
-  { status: 'READY', description: 'Ton app est en ligne sur https://<id>.paas.local.' },
+  { status: 'QUEUED', description: 'Le projet est créé et attend son tour.' },
+  { status: 'BUILDING', description: "Le dépôt est cloné et l'image Docker construite." },
+  {
+    status: 'DEPLOYING',
+    description: 'Le namespace, le déploiement et le service sont créés sur le cluster.',
+  },
+  { status: 'STARTING', description: "On attend que la base et l'app répondent." },
+  {
+    status: 'READY',
+    description: "L'app est en ligne sur http://localhost:<port>.",
+  },
 ] as const;
 
 export default function PipelinePanel() {
   return (
     <Card as="aside" className={styles.panel}>
-      <h2>Ce que fait Orbit ensuite</h2>
+      <h2>Les étapes du déploiement</h2>
       <ol>
         {STEPS.map(({ status, description }) => (
           <li key={status}>
