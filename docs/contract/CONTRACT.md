@@ -211,12 +211,18 @@ Returns:
 
 `BuildService` clones `Instance.repository_url` into a temporary directory,
 requires a root-level `Dockerfile`, and builds the image locally. The current
-image tag remains `orbit-project:<instance-id>` for compatibility.
+image tag remains `orbit-project:<instance-id>` for compatibility. When the
+Docker build fails, the instance `error` keeps only the last `ERROR` line of
+the build output (or its last three lines when there is none); the full output
+goes to the server logs.
 
 `DeploymentService` loads the image into Minikube, applies a Kubernetes
 Namespace, Deployment, and ClusterIP Service, waits for rollout, and starts a
 local `kubectl port-forward`. The container and Service use the instance's
-requested port.
+requested port. The Deployment has a TCP readiness probe on that port, so the
+rollout only completes once the app is listening; the port-forward is checked
+again half a second after its first connection, and a forward that already died
+fails the deployment instead of returning a dead URL.
 
 This is a local proof of concept. It does not use a registry or
 Ingress. Deployment requires Git, Docker,
