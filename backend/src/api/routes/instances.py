@@ -1,10 +1,10 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Path, status
 
 from api.schemas.instances import CreateInstanceRequest, InstanceResponse
 from application.instance_service import InstanceService
-from shared import BuildError, DeploymentError, InstanceNotFoundError
+from shared import InstanceNotFoundError
 
 InstanceId = Annotated[str, Path(pattern=r"^[0-9a-f]{32}$")]
 
@@ -15,28 +15,24 @@ def create_instances_router(instance_service: InstanceService) -> APIRouter:
     @router.post(
         "/instances",
         response_model=InstanceResponse,
-        status_code=status.HTTP_201_CREATED,
+        status_code=status.HTTP_202_ACCEPTED,
     )
     @router.post(
         "/projects",
         response_model=InstanceResponse,
-        status_code=status.HTTP_201_CREATED,
+        status_code=status.HTTP_202_ACCEPTED,
         deprecated=True,
     )
     def create_instance_endpoint(
         request: CreateInstanceRequest,
+        background_tasks: BackgroundTasks,
     ) -> InstanceResponse:
-        try:
-            instance = instance_service.create_instance(
-                name=request.name,
-                repository_url=request.repository_url,
-                port=request.port,
-            )
-        except (BuildError, DeploymentError) as exc:
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail=str(exc),
-            ) from exc
+        instance = instance_service.create_instance(
+            name=request.name,
+            repository_url=request.repository_url,
+            port=request.port,
+        )
+        background_tasks.add_task(instance_service.run_instance, instance.id)
 
         return InstanceResponse.from_instance(
             instance,

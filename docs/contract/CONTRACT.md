@@ -1,6 +1,6 @@
 # Orbit backend contract
 
-This document describes the current synchronous deployment API and its domain
+This document describes the current deployment API and its domain
 model. It is the contract for the implementation in `backend/`, not a
 specification for planned PaaS features.
 
@@ -112,25 +112,37 @@ not mutate its status. The repository stores copies, so changes become visible
 to readers after `save()`.
 
 The lifecycle is `QUEUED` → `BUILDING` → `DEPLOYING` → `STARTING` → `READY`.
-On a handled `BuildError` or `DeploymentError`, the service records a
-credential-redacted error, sets `FAILED`, saves the instance, and re-raises
-the exception.
+`create_instance()` only saves the instance as `QUEUED`. `run_instance()`
+then runs the build and deployment, outside the HTTP request. On a handled
+`BuildError` or `DeploymentError`, it records a credential-redacted error, sets
+`FAILED`, and saves the instance; it does not re-raise. Any other exception
+sets `FAILED` with the generic error `Unexpected error during deployment.` and
+is logged with its traceback, so no instance stays in an intermediate status
+because of a crash.
+
+At API startup, `fail_interrupted_instances()` sets `FAILED`, with the error
+`Interrupted by an API restart.`, every instance left in `BUILDING`,
+`DEPLOYING`, or `STARTING`: their workflow died with the previous process.
+This assumes a single API process.
 
 Responses never expose URL credentials: `repository_url` is returned with
 `user:token@` replaced by `***@`. The full URL is kept in the database because
 the build needs it to clone private repositories, so the token is stored in
 plain text.
 
-Build failures and deployment failures are returned from creation as HTTP
-`502 Bad Gateway`. `InstanceNotFoundError` maps to HTTP `404 Not Found`.
+Build and deployment failures are not HTTP errors: they appear on the instance
+as `status: "FAILED"` and `error`, read with `GET /instances/{instance_id}`.
+`InstanceNotFoundError` maps to HTTP `404 Not Found`.
 Malformed instance IDs map to HTTP `422 Unprocessable Entity`.
 
 ## HTTP API
 
 ### `POST /instances`
 
-Creates and synchronously deploys an instance in the `default` project's
-`main` environment.
+Creates an instance in the `default` project's `main` environment and starts
+its build and deployment in the background. The response does not wait for
+them: poll `GET /instances/{instance_id}` until the status is `READY` or
+`FAILED`.
 
 Request:
 
@@ -151,7 +163,7 @@ Request:
 Invalid fields are rejected with HTTP `422 Unprocessable Entity` before any
 instance is created or saved.
 
-On success, the endpoint responds with HTTP `201 Created`:
+The endpoint responds with HTTP `202 Accepted` and the `QUEUED` instance:
 
 ```json
 {
@@ -160,9 +172,9 @@ On success, the endpoint responds with HTTP `201 Created`:
   "repository_url": "https://github.com/user/demo",
   "environment_id": "e1b2c3d4e5f6478899aabbccddeeff00",
   "project_id": "default",
-  "status": "READY",
-  "url": "http://localhost:49152",
-  "image": "orbit-project:a1b2c3d4e5f6478899aabbccddeeff00",
+  "status": "QUEUED",
+  "url": null,
+  "image": null,
   "error": null
 }
 ```
@@ -206,6 +218,6 @@ Namespace, Deployment, and ClusterIP Service, waits for rollout, and starts a
 local `kubectl port-forward`. The container and Service use the instance's
 requested port.
 
-This is a local synchronous proof of concept. It does not use a registry or
+This is a local proof of concept. It does not use a registry or
 Ingress. Deployment requires Git, Docker,
 Minikube, and `kubectl` available on `PATH`.

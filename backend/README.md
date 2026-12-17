@@ -4,9 +4,9 @@ A FastAPI API that builds a Git repository's root-level `Dockerfile` as a local
 Docker image, loads it into Minikube, deploys it, waits for it to become ready,
 and returns a local URL.
 
-This is a synchronous local proof of concept: the request stays open while the
-image is built and the app starts. Project and instance state is stored in
-PostgreSQL. It does not use a registry or Ingress.
+This is a local proof of concept: `POST /instances` answers right away and the
+image is built and the app started in the background. Project and instance
+state is stored in PostgreSQL. It does not use a registry or Ingress.
 
 ## Requirements
 
@@ -130,9 +130,10 @@ Invoke-RestMethod -Method Post `
   -Body $body
 ```
 
-The legacy `/projects` path remains available as an alias. On success, the API
-returns HTTP `201` with the deployed instance, including its project and
-environment IDs:
+The legacy `/projects` path remains available as an alias. The API
+returns HTTP `202` with the instance in `QUEUED` status, including its project
+and environment IDs. Build and deployment continue in the background: read the
+instance with `GET /instances/{id}` until its status is `READY` or `FAILED`:
 
 ```json
 {
@@ -141,9 +142,9 @@ environment IDs:
   "repository_url": "https://github.com/your-user/your-fastapi-demo",
   "environment_id": "e1f2c3d4e5f6478899aabbccddeeff00",
   "project_id": "default",
-  "status": "READY",
-  "url": "http://localhost:49152",
-  "image": "orbit-project:a1b2c3d4e5f6478899aabbccddeeff00",
+  "status": "QUEUED",
+  "url": null,
+  "image": null,
   "error": null
 }
 ```
@@ -151,8 +152,11 @@ environment IDs:
 Credentials in `repository_url` (`https://user:token@…`) are returned as
 `https://***@…`. **The token is stored in plain text in the database**: the
 build needs the full URL to clone a private repository. The returned URL uses a local `kubectl port-forward`, so open it on
-the same machine/environment where the API is running. The API reports Git,
-image-build, and Kubernetes errors as HTTP `502` details.
+the same machine/environment where the API is running. Git, image-build, and
+Kubernetes errors do not fail the request: the instance becomes `FAILED` and
+the message is in its `error` field. At startup, instances left in `BUILDING`,
+`DEPLOYING`, or `STARTING` by a previous run are set to `FAILED`; run a single
+API process (no `--workers`) for this to be safe.
 
 ## Read an instance
 

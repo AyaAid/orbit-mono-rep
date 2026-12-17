@@ -1,3 +1,5 @@
+from collections.abc import Iterable
+
 import psycopg
 from psycopg_pool import ConnectionPool
 
@@ -48,6 +50,24 @@ def create_schema(connection: psycopg.Connection) -> None:
             connection.execute(statement)
 
 
+INSTANCE_COLUMNS = "id, name, repository_url, port, environment_id, status, url, image, error"
+
+
+def _instance_from_row(row: tuple) -> Instance:
+    id_, name, repository_url, port, environment_id, status, url, image, error = row
+    return Instance(
+        id=id_,
+        name=name,
+        repository_url=repository_url,
+        port=port,
+        environment_id=environment_id,
+        status=InstanceStatus(status),
+        url=url,
+        image=image,
+        error=error,
+    )
+
+
 class PostgresInstanceRepository:
     def __init__(self, pool: ConnectionPool) -> None:
         self._pool = pool
@@ -55,29 +75,18 @@ class PostgresInstanceRepository:
     def get(self, instance_id: str) -> Instance | None:
         with self._pool.connection() as connection:
             row = connection.execute(
-                """
-                SELECT id, name, repository_url, port, environment_id, status, url, image, error
-                FROM instances
-                WHERE id = %s
-                """,
+                f"SELECT {INSTANCE_COLUMNS} FROM instances WHERE id = %s",
                 (instance_id,),
             ).fetchone()
+        return _instance_from_row(row) if row is not None else None
 
-            if row is None:
-                return None
-            id_, name, repository_url, port, environment_id, status, url, image, error = row
-
-            return Instance(
-                id=id_,
-                name=name,
-                repository_url=repository_url,
-                port=port,
-                environment_id=environment_id,
-                status=InstanceStatus(status),
-                url=url,
-                image=image,
-                error=error,
-            )
+    def list_by_status(self, statuses: Iterable[InstanceStatus]) -> list[Instance]:
+        with self._pool.connection() as connection:
+            rows = connection.execute(
+                f"SELECT {INSTANCE_COLUMNS} FROM instances WHERE status = ANY(%s)",
+                ([status.value for status in statuses],),
+            ).fetchall()
+        return [_instance_from_row(row) for row in rows]
 
     def save(self, instance: Instance) -> None:
         with self._pool.connection() as connection:
