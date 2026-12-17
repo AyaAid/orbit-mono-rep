@@ -1,3 +1,4 @@
+import json
 import subprocess
 import unittest
 from io import StringIO
@@ -70,6 +71,15 @@ class DeploymentServiceApplyTest(unittest.TestCase):
             with self.assertRaises(DeploymentResourceError):
                 DeploymentService().apply(_instance(), _image())
 
+    def test_deployment_waits_for_the_app_port_before_being_ready(self) -> None:
+        with patch(RUN, side_effect=[_ok(), _ok()]) as run:
+            DeploymentService().apply(_instance(), _image())
+
+        manifest = json.loads(run.call_args_list[1].kwargs["input"])
+        deployment = next(item for item in manifest["items"] if item["kind"] == "Deployment")
+        container = deployment["spec"]["template"]["spec"]["containers"][0]
+        self.assertEqual(container["readinessProbe"]["tcpSocket"]["port"], 8000)
+
     def test_apply_timeout_raises_deployment_timeout_error(self) -> None:
         with patch(
             RUN,
@@ -91,6 +101,7 @@ class DeploymentServiceWaitUntilReadyTest(unittest.TestCase):
             patch(RUN, return_value=_ok()),
             patch(POPEN, return_value=process),
             patch(CONNECT, return_value=MagicMock()),
+            patch("infrastructure.deployment.service.time.sleep"),
         ):
             result = service.wait_until_ready(_instance())
 
@@ -126,6 +137,22 @@ class DeploymentServiceWaitUntilReadyTest(unittest.TestCase):
             patch(POPEN, return_value=process),
         ):
             with self.assertRaises(DeploymentResourceError):
+                service.wait_until_ready(_instance())
+
+    def test_port_forward_dying_after_the_connection_probe_is_an_error(self) -> None:
+        service = DeploymentService()
+        process = MagicMock()
+        process.poll.side_effect = [None, 1]
+        process.stderr = StringIO("lost connection to pod")
+
+        with (
+            patch.object(service, "_find_free_port", return_value=49152),
+            patch(RUN, return_value=_ok()),
+            patch(POPEN, return_value=process),
+            patch(CONNECT, return_value=MagicMock()),
+            patch("infrastructure.deployment.service.time.sleep"),
+        ):
+            with self.assertRaisesRegex(DeploymentResourceError, "lost connection to pod"):
                 service.wait_until_ready(_instance())
 
     def test_port_forward_timeout_raises_deployment_timeout_error(self) -> None:

@@ -24,6 +24,9 @@ _IMAGE_ERROR_MARKERS = (
 )
 
 
+PORT_FORWARD_SETTLE_SECONDS = 0.5
+
+
 class DeploymentService:
     def __init__(self) -> None:
         self._port_forwards: dict[str, subprocess.Popen] = {}
@@ -65,6 +68,10 @@ class DeploymentService:
                                         "image": build_result.image,
                                         "imagePullPolicy": "Never",
                                         "ports": [{"containerPort": instance.port}],
+                                        "readinessProbe": {
+                                            "tcpSocket": {"port": instance.port},
+                                            "periodSeconds": 1,
+                                        },
                                     }
                                 ]
                             },
@@ -151,12 +158,20 @@ class DeploymentService:
 
             try:
                 with socket.create_connection(("127.0.0.1", local_port), timeout=0.2):
-                    return DeploymentResult(
-                        namespace=namespace,
-                        url=f"http://localhost:{local_port}",
-                    )
+                    pass
             except OSError:
                 time.sleep(0.1)
+                continue
+
+            time.sleep(PORT_FORWARD_SETTLE_SECONDS)
+            if process.poll() is not None:
+                stderr = process.stderr.read() if process.stderr else ""
+                self._port_forwards.pop(instance.id, None)
+                raise DeploymentResourceError(f"kubectl port-forward failed: {stderr.strip()}")
+            return DeploymentResult(
+                namespace=namespace,
+                url=f"http://localhost:{local_port}",
+            )
 
         self.stop_port_forward(instance.id)
         raise DeploymentTimeoutError(f"Port forwarding did not start on localhost:{local_port}.")
