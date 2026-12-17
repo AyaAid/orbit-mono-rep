@@ -69,11 +69,29 @@ class PostgresInstanceRepositoryTests(unittest.TestCase):
             url="http://localhost:49152",
             image=f"orbit-project:{INSTANCE_ID}",
             error="docker build failed",
+            namespace="demo-a1b2c3d4",
+            failed_step=InstanceStatus.DEPLOYING,
         )
 
         self.repository.save(instance)
 
         self.assertEqual(self.repository.get(INSTANCE_ID), instance)
+
+    def test_created_at_is_read_back_in_utc(self) -> None:
+        paris_pool = ConnectionPool(
+            TEST_DATABASE_URL,
+            min_size=1,
+            max_size=1,
+            kwargs={"options": "-c timezone=Europe/Paris"},
+            open=True,
+        )
+        self.addCleanup(paris_pool.close)
+        repository = PostgresInstanceRepository(paris_pool)
+        repository.save(make_instance())
+
+        created_at = repository.get(INSTANCE_ID).created_at
+
+        self.assertEqual(created_at.utcoffset().total_seconds(), 0)
 
     def test_saving_again_updates_the_instance(self) -> None:
         instance = make_instance()

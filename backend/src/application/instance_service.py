@@ -110,6 +110,7 @@ class InstanceService:
             self._set_status(instance, InstanceStatus.STARTING)
             deployment_result = self._deployer.wait_until_ready(instance)
             instance.url = deployment_result.url
+            instance.namespace = deployment_result.namespace
             self._set_status(instance, InstanceStatus.READY)
         except (BuildError, DeploymentError) as exc:
             self._fail(instance, redact_secrets(str(exc)))
@@ -132,5 +133,7 @@ class InstanceService:
         self._repository.save(instance)
 
     def _fail(self, instance: Instance, error: str) -> None:
+        if instance.status in INTERRUPTED_STATUSES:
+            instance.failed_step = instance.status
         instance.error = error
         self._set_status(instance, InstanceStatus.FAILED)

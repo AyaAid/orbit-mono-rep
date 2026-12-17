@@ -1,4 +1,5 @@
 import unittest
+from datetime import UTC, datetime
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -27,6 +28,9 @@ PUBLIC_FIELDS = {
     "url",
     "image",
     "error",
+    "namespace",
+    "failed_step",
+    "created_at",
 }
 
 
@@ -67,6 +71,8 @@ class GetInstanceApiTests(unittest.TestCase):
                 status=InstanceStatus.READY,
                 url="http://localhost:49152",
                 image=f"orbit-project:{INSTANCE_ID}",
+                namespace="demo-a1b2c3d4",
+                created_at=datetime(2026, 12, 17, 9, 30, tzinfo=UTC),
             )
         )
 
@@ -85,6 +91,9 @@ class GetInstanceApiTests(unittest.TestCase):
                 "url": "http://localhost:49152",
                 "image": f"orbit-project:{INSTANCE_ID}",
                 "error": None,
+                "namespace": "demo-a1b2c3d4",
+                "failed_step": None,
+                "created_at": "2026-12-17T09:30:00Z",
             },
         )
 
@@ -98,6 +107,7 @@ class GetInstanceApiTests(unittest.TestCase):
                 environment_id=self.service.default_environment.id,
                 status=InstanceStatus.FAILED,
                 error="docker build failed",
+                failed_step=InstanceStatus.BUILDING,
             )
         )
 
@@ -107,6 +117,8 @@ class GetInstanceApiTests(unittest.TestCase):
         self.assertEqual(body["error"], "docker build failed")
         self.assertIsNone(body["url"])
         self.assertIsNone(body["image"])
+        self.assertIsNone(body["namespace"])
+        self.assertEqual(body["failed_step"], "BUILDING")
 
     def test_response_contains_only_public_fields(self) -> None:
         self.repository.save(
