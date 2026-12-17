@@ -20,21 +20,24 @@ function DetailRow({
   );
 }
 
+function formatCreatedAt(createdAt: string): string {
+  return new Date(createdAt).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' });
+}
+
 export default function ProjectDetails({ project }: { project: Instance }) {
-  const namespace = project.status === 'FAILED' ? null : `project-${project.id}`;
   return (
     <Card className={styles.details}>
       <h2>Détails</h2>
       <dl>
         <DetailRow label="Identifiant" value={project.id} />
-        <DetailRow label="Namespace" value={namespace} />
+        <DetailRow label="Namespace" value={project.namespace} />
         <DetailRow label="Image" value={project.image} />
         <DetailRow
           label="URL publique"
           value={project.url}
           placeholder="Disponible au statut READY"
         />
-        <DetailRow label="Créé le" value={null} />
+        <DetailRow label="Créé le" value={formatCreatedAt(project.created_at)} />
       </dl>
     </Card>
   );

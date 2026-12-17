@@ -14,7 +14,6 @@ export function isFinished(status: InstanceStatus): boolean {
   return status === 'READY' || status === 'FAILED';
 }
 
-/** Guesses the step a failed project stopped at, from whether its image was built. */
-export function failedStep({ image }: Instance): DeploymentStep {
-  return image ? 'DEPLOYING' : 'BUILDING';
+export function failedStep({ failed_step }: Instance): DeploymentStep | null {
+  return failed_step && failed_step !== 'FAILED' ? failed_step : null;
 }

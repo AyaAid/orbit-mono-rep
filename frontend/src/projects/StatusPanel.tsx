@@ -54,6 +54,7 @@ function ReadyPanel({ url }: { url: string | null }) {
 
 function FailedPanel({ project }: { project: Instance }) {
   const { error } = project;
+  const step = failedStep(project);
 
   function copyError(): void {
     if (error) void navigator.clipboard.writeText(error);
@@ -63,7 +64,7 @@ function FailedPanel({ project }: { project: Instance }) {
     <section className={classNames(styles.panel, styles.failed)} role="alert">
       <img src={iconFailed} alt="" />
       <div className={styles.content}>
-        <h2>Le déploiement a échoué à l'étape {failedStep(project)}</h2>
+        <h2>Le déploiement a échoué{step && ` à l'étape ${step}`}</h2>
         {error && <p className={styles.errorMessage}>{error}</p>}
         <p className={styles.advice}>{failureAdvice(error)}</p>
         <div className={styles.actions}>

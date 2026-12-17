@@ -23,11 +23,11 @@ L'utilisateur suit le déploiement d'un projet : son statut, les étapes franchi
 | Autre erreur HTTP au premier chargement | même bannière, avec le code |
 | Échec d'une actualisation | le dernier état reste affiché, un nouvel essai suit 3 s plus tard |
 
-## Informations absentes du contrat
+## Informations lues sur l'instance
 
-- **Étape en échec** : l'API ne dit pas à quelle étape un projet a échoué. La page affiche `DEPLOYING` si une image a été construite, `BUILDING` sinon.
-- **Namespace** : il n'est pas renvoyé par l'API ; la page affiche `project-<id>`, la règle du contrat.
-- **Date de création** : elle n'est pas renvoyée par l'API ; la ligne « Créé le » affiche un tiret.
+- **Étape en échec** : elle vient de `failed_step`. Si l'API ne la renseigne pas (instance échouée avant la mise à jour du backend), le titre dit seulement que le déploiement a échoué et aucune étape n'est marquée en échec.
+- **Namespace** : il vient de `namespace`, le namespace réellement créé sur le cluster ; la ligne affiche un tiret tant que l'instance n'est pas `READY`.
+- **Date de création** : elle vient de `created_at`, affichée au format français (« 17 décembre 2026 à 09:30 »).
 
 Avec le vrai backend, un identifiant inconnu ou mal formé mène au même écran « Projet introuvable ».
 
@@ -64,9 +64,9 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 
 ### `failedStep(project)`
 **Fichier** : `frontend/src/projects/deployment.ts`
-**Rôle** : déduit l'étape à laquelle un projet a échoué.
+**Rôle** : donne l'étape à laquelle un projet a échoué, telle que l'API la renvoie.
 **Entrée** : `project` (`Instance`).
-**Sortie** : `DEPLOYING` si `image` est renseignée, `BUILDING` sinon.
+**Sortie** : la valeur de `failed_step` (`DeploymentStep`), ou `null` si l'API ne la renseigne pas.
 **Erreurs** : aucune.
 **Utilisée par** : `DeploymentProgress`, `StatusPanel`.
 **Appelle** : rien.
@@ -93,7 +93,7 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 **Fichier** : `frontend/src/projects/ProjectDetails.tsx`
 **Rôle** : liste les informations techniques du projet.
 **Entrée** : `project` (`Instance`).
-**Sortie** : identifiant, namespace, image, URL publique et date de création.
+**Sortie** : identifiant, namespace, image, URL publique et date de création (`created_at`).
 **Erreurs** : aucune ; une valeur absente est remplacée par un texte ou un tiret.
 **Utilisée par** : `ProjectPage`.
 **Appelle** : rien.
@@ -125,4 +125,5 @@ Pour essayer la page sans backend, utilise le [mode mock](./api-client.md#mode-m
 - `failureAdvice(error)` (`StatusPanel.tsx`) : conseil affiché sous l'erreur.
 - `copyError()` (`StatusPanel.tsx`) : copie le message d'erreur.
 - `DetailRow(props)` (`ProjectDetails.tsx`) : une ligne libellé et valeur.
+- `formatCreatedAt(createdAt)` (`ProjectDetails.tsx`) : met `created_at` en forme pour l'affichage français.
 - `ProjectOverview(props)`, `ProjectView(props)` (`ProjectPage.tsx`) : affichage d'un projet chargé, et choix de la vue.
