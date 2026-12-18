@@ -26,7 +26,7 @@ L'utilisateur suit le déploiement d'un projet : son statut, les étapes franchi
 ## Informations lues sur l'instance
 
 - **Étape en échec** : elle vient de `failed_step`. Si l'API ne la renseigne pas (instance échouée avant la mise à jour du backend), le titre dit seulement que le déploiement a échoué et aucune étape n'est marquée en échec.
-- **Namespace** : il vient de `namespace`, le namespace réellement créé sur le cluster ; la ligne affiche un tiret tant que l'instance n'est pas `READY`.
+- **Namespace** : il vient de `namespace`, le namespace réellement créé sur le cluster ; il est renseigné dès le début du déploiement (`DEPLOYING`), y compris si l'instance échoue ensuite ; la ligne affiche un tiret avant.
 - **Date de création** : elle vient de `created_at`, affichée au format français (« 17 décembre 2026 à 09:30 »).
 
 Avec le vrai backend, un identifiant inconnu ou mal formé mène au même écran « Projet introuvable ».

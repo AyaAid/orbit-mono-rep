@@ -31,6 +31,9 @@ class DeploymentService:
     def __init__(self) -> None:
         self._port_forwards: dict[str, subprocess.Popen] = {}
 
+    def namespace_of(self, instance: Instance) -> str:
+        return _namespace_name(instance.name, instance.id)
+
     def apply(self, instance: Instance, build_result: BuildResult) -> None:
         if not build_result.image.strip():
             raise DeploymentImageError("Container image reference must not be empty.")
@@ -41,7 +44,7 @@ class DeploymentService:
             failure_cls=DeploymentImageError,
         )
 
-        namespace = _namespace_name(instance.name, instance.id)
+        namespace = self.namespace_of(instance)
         labels = {"app": instance.id}
         resources = {
             "apiVersion": "v1",
@@ -104,7 +107,7 @@ class DeploymentService:
         )
 
     def wait_until_ready(self, instance: Instance) -> DeploymentResult:
-        namespace = _namespace_name(instance.name, instance.id)
+        namespace = self.namespace_of(instance)
         self._run(
             [
                 "kubectl",

@@ -34,7 +34,7 @@ Activé par `VITE_USE_MOCK=true`. Le statut avance d'une étape toutes les 3 sec
 | Nom contenant `invalid` à la création | `ApiError` 422 sur le nom |
 | URL contenant `unsupported` à la création | `ApiError` 400 sur l'URL |
 
-`image` est renseignée à partir de `DEPLOYING`, `url` et `namespace` seulement à `READY`, et `failed_step` vaut `BUILDING` à l'échec. Les projets sont gardés en mémoire : ils disparaissent au rechargement de la page.
+`image` est renseignée à partir de `DEPLOYING`, `namespace` à partir de `DEPLOYING`, `url` seulement à `READY`, et `failed_step` vaut `BUILDING` à l'échec. Les projets sont gardés en mémoire : ils disparaissent au rechargement de la page.
 
 ## Limites actuelles du backend
 

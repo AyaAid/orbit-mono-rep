@@ -21,6 +21,8 @@ class InstanceBuilder(Protocol):
 
 
 class InstanceDeployer(Protocol):
+    def namespace_of(self, instance: Instance) -> str: ...
+
     def apply(self, instance: Instance, build_result: BuildResult) -> None: ...
 
     def wait_until_ready(self, instance: Instance) -> DeploymentResult: ...
@@ -105,12 +107,12 @@ class InstanceService:
             self._set_status(instance, InstanceStatus.BUILDING)
             build_result = self._builder.build(instance)
             instance.image = build_result.image
+            instance.namespace = self._deployer.namespace_of(instance)
             self._set_status(instance, InstanceStatus.DEPLOYING)
             self._deployer.apply(instance, build_result)
             self._set_status(instance, InstanceStatus.STARTING)
             deployment_result = self._deployer.wait_until_ready(instance)
             instance.url = deployment_result.url
-            instance.namespace = deployment_result.namespace
             self._set_status(instance, InstanceStatus.READY)
         except (BuildError, DeploymentError) as exc:
             self._fail(instance, redact_secrets(str(exc)))

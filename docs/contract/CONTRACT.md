@@ -196,7 +196,7 @@ their corresponding state is available.
 |---|---|
 | `created_at` | ISO 8601 UTC date of the instance creation. |
 | `image` | Built image reference, `null` until the build finishes. |
-| `namespace` | Kubernetes namespace actually created (`<name>-<first 8 characters of the id>`), `null` until the instance is `READY`. |
+| `namespace` | Kubernetes namespace actually created (`<name>-<first 8 characters of the id>`), recorded when the deployment starts (status `DEPLOYING`), so it is also set when the instance fails at `DEPLOYING` or `STARTING`; `null` before. |
 | `failed_step` | Status the instance was in when it failed (`BUILDING`, `DEPLOYING`, or `STARTING`), `null` unless the status is `FAILED`. |
 
 None of these fields carries a credential.

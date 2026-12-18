@@ -22,6 +22,9 @@ class InstanceServiceTests(unittest.TestCase):
                 raise AssertionError("creation must not build")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 raise AssertionError("creation must not deploy")
 
@@ -50,6 +53,9 @@ class InstanceServiceTests(unittest.TestCase):
                 return BuildResult(image="orbit-project:test")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 if instance.status is not InstanceStatus.DEPLOYING:
                     raise AssertionError("instance must be DEPLOYING before apply")
@@ -114,6 +120,9 @@ class InstanceServiceTests(unittest.TestCase):
                 raise BuildError("docker build failed")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 raise AssertionError("unexpected deployment")
 
@@ -142,6 +151,9 @@ class InstanceServiceTests(unittest.TestCase):
                 return BuildResult(image="orbit-project:test")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 return None
 
@@ -172,6 +184,9 @@ class InstanceServiceTests(unittest.TestCase):
                 return BuildResult(image="orbit-project:test")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 raise DeploymentError("pull https://user:s3cr3t@example.com/demo.git failed")
 
@@ -189,6 +204,7 @@ class InstanceServiceTests(unittest.TestCase):
         self.assertEqual(failed.status, InstanceStatus.FAILED)
         self.assertNotIn("s3cr3t", failed.error)
         self.assertEqual(failed.failed_step, InstanceStatus.DEPLOYING)
+        self.assertEqual(failed.namespace, "demo-abc12345")
 
     def test_unexpected_exception_marks_instance_failed(self) -> None:
         class Builder:
@@ -196,6 +212,9 @@ class InstanceServiceTests(unittest.TestCase):
                 raise RuntimeError("boom with internal details")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 raise AssertionError("unexpected deployment")
 
@@ -221,6 +240,9 @@ class InstanceServiceTests(unittest.TestCase):
                 return BuildResult(image="orbit-project:test")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 pass
 
@@ -236,6 +258,7 @@ class InstanceServiceTests(unittest.TestCase):
 
         failed = repository.get(instance.id)
         self.assertEqual(failed.failed_step, InstanceStatus.STARTING)
+        self.assertEqual(failed.namespace, "demo-abc12345")
 
     def test_fail_interrupted_instances_only_touches_intermediate_statuses(self) -> None:
         repository = InMemoryInstanceRepository()

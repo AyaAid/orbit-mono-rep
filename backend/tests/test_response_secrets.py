@@ -27,6 +27,9 @@ class UnusedBuilder:
 
 
 class UnusedDeployer:
+    def namespace_of(self, instance: Instance) -> str:
+        return "demo-abc12345"
+
     def apply(self, instance: Instance, build_result: BuildResult) -> None:
         raise AssertionError("unexpected deployment")
 
