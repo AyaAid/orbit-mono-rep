@@ -31,6 +31,9 @@ class InstancesApiTests(unittest.TestCase):
                 return BuildResult(image=f"orbit-project:{instance.id}")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 if build_result.image != f"orbit-project:{instance.id}":
                     raise AssertionError("deployment must receive the built image")

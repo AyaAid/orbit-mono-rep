@@ -37,6 +37,9 @@ function toInstance(id: string, stored: StoredInstance): Instance {
     url: status === 'READY' ? `https://${id}.paas.local` : null,
     image: isBuilt ? `registry.local:5000/${name}:${id}` : null,
     error: status === 'FAILED' ? 'Docker build failed' : null,
+    namespace: isBuilt ? `${name}-${id}` : null,
+    failed_step: status === 'FAILED' ? 'BUILDING' : null,
+    created_at: new Date(stored.createdAt).toISOString(),
   };
 }
 

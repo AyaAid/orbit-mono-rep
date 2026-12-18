@@ -21,7 +21,7 @@ Project (1) -> (N) Environment (1) -> (N) Instance
 - `Environment` belongs to one project and contains its instances.
 - `Instance` is a deployed application. It carries the former deployment
   project's repository, port, image, URL, status, and error fields, plus its
-  `environment_id`.
+  `environment_id`, `namespace`, `failed_step`, and `created_at`.
 - At startup, the application loads the project identified as `default` from
   the database, or creates and saves it with its `main` environment on the
   first start. The IDs therefore stay the same across restarts. This `main`
@@ -100,10 +100,12 @@ persisted.
 |---|---|
 | `projects` | `id`, `name`, `created_at`, `updated_at` |
 | `environments` | `id`, `project_id` → `projects`, `name` (unique per project), `created_at`, `updated_at` |
-| `instances` | `id`, `environment_id` → `environments`, `name`, `repository_url`, `port` (1–65535), `status` (one of the six statuses), `url`, `image`, `error`, `created_at`, `updated_at` |
+| `instances` | `id`, `environment_id` → `environments`, `name`, `repository_url`, `port` (1–65535), `status` (one of the six statuses), `url`, `image`, `error`, `namespace`, `failed_step`, `created_at`, `updated_at` |
 
-Tables are created with `CREATE TABLE IF NOT EXISTS`. There is no migration
-tool yet: a change to an existing table must be applied by hand.
+Tables are created with `CREATE TABLE IF NOT EXISTS`, and the `namespace` and
+`failed_step` columns of `instances` are added with `ADD COLUMN IF NOT EXISTS`,
+so an existing database is upgraded at startup. There is no migration tool
+yet: any other change to an existing table must be applied by hand.
 
 `InstanceService` owns instance creation, status changes, and persistence. It
 saves an instance at creation and after every status transition. Build and
@@ -118,7 +120,8 @@ then runs the build and deployment, outside the HTTP request. On a handled
 `FAILED`, and saves the instance; it does not re-raise. Any other exception
 sets `FAILED` with the generic error `Unexpected error during deployment.` and
 is logged with its traceback, so no instance stays in an intermediate status
-because of a crash.
+because of a crash. In every failure, `failed_step` records the status the
+instance was in (`BUILDING`, `DEPLOYING`, or `STARTING`).
 
 At API startup, `fail_interrupted_instances()` sets `FAILED`, with the error
 `Interrupted by an API restart.`, every instance left in `BUILDING`,
@@ -175,15 +178,28 @@ The endpoint responds with HTTP `202 Accepted` and the `QUEUED` instance:
   "status": "QUEUED",
   "url": null,
   "image": null,
-  "error": null
+  "error": null,
+  "namespace": null,
+  "failed_step": null,
+  "created_at": "2026-12-17T09:30:00Z"
 }
 ```
 
 ### `GET /instances/{instance_id}`
 
 Returns the current state of a stored instance. The ID must be 32 lowercase
-hexadecimal characters, matching the `uuid4().hex` format. `url`, `image`, and
-`error` are `null` until their corresponding state is available.
+hexadecimal characters, matching the `uuid4().hex` format. `url`, `image`,
+`error`, `namespace`, and `failed_step` are always present and are `null` until
+their corresponding state is available.
+
+| Field | Value |
+|---|---|
+| `created_at` | ISO 8601 UTC date of the instance creation. |
+| `image` | Built image reference, `null` until the build finishes. |
+| `namespace` | Kubernetes namespace actually created (`<name>-<first 8 characters of the id>`), recorded when the deployment starts (status `DEPLOYING`), so it is also set when the instance fails at `DEPLOYING` or `STARTING`; `null` before. |
+| `failed_step` | Status the instance was in when it failed (`BUILDING`, `DEPLOYING`, or `STARTING`), `null` unless the status is `FAILED`. |
+
+None of these fields carries a credential.
 
 | Status | Meaning |
 |---|---|

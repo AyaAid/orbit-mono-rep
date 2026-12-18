@@ -1,4 +1,5 @@
 from collections.abc import Iterable
+from datetime import UTC
 
 import psycopg
 from psycopg_pool import ConnectionPool
@@ -41,6 +42,8 @@ SCHEMA_STATEMENTS = (
         updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
     )
     """,
+    "ALTER TABLE instances ADD COLUMN IF NOT EXISTS namespace TEXT",
+    "ALTER TABLE instances ADD COLUMN IF NOT EXISTS failed_step TEXT",
 )
 
 
@@ -50,11 +53,27 @@ def create_schema(connection: psycopg.Connection) -> None:
             connection.execute(statement)
 
 
-INSTANCE_COLUMNS = "id, name, repository_url, port, environment_id, status, url, image, error"
+INSTANCE_COLUMNS = (
+    "id, name, repository_url, port, environment_id, status, url, image, error, "
+    "namespace, failed_step, created_at"
+)
 
 
 def _instance_from_row(row: tuple) -> Instance:
-    id_, name, repository_url, port, environment_id, status, url, image, error = row
+    (
+        id_,
+        name,
+        repository_url,
+        port,
+        environment_id,
+        status,
+        url,
+        image,
+        error,
+        namespace,
+        failed_step,
+        created_at,
+    ) = row
     return Instance(
         id=id_,
         name=name,
@@ -65,6 +84,9 @@ def _instance_from_row(row: tuple) -> Instance:
         url=url,
         image=image,
         error=error,
+        namespace=namespace,
+        failed_step=InstanceStatus(failed_step) if failed_step else None,
+        created_at=created_at.astimezone(UTC),
     )
 
 
@@ -94,11 +116,12 @@ class PostgresInstanceRepository:
                 """
                 INSERT INTO instances (
                     id, environment_id, name, repository_url, port,
-                    status, url, image, error
+                    status, url, image, error, namespace, failed_step, created_at
                 )
                 VALUES (
                 %(id)s, %(environment_id)s, %(name)s, %(repository_url)s,
-                %(port)s, %(status)s, %(url)s, %(image)s, %(error)s
+                %(port)s, %(status)s, %(url)s, %(image)s, %(error)s,
+                %(namespace)s, %(failed_step)s, %(created_at)s
                 )
                 ON CONFLICT (id) DO UPDATE SET
                     environment_id = EXCLUDED.environment_id,
@@ -109,6 +132,8 @@ class PostgresInstanceRepository:
                     url = EXCLUDED.url,
                     image = EXCLUDED.image,
                     error = EXCLUDED.error,
+                    namespace = EXCLUDED.namespace,
+                    failed_step = EXCLUDED.failed_step,
                     updated_at = now()
                 """,
                 {
@@ -121,6 +146,9 @@ class PostgresInstanceRepository:
                     "url": instance.url,
                     "image": instance.image,
                     "error": instance.error,
+                    "namespace": instance.namespace,
+                    "failed_step": instance.failed_step.value if instance.failed_step else None,
+                    "created_at": instance.created_at,
                 },
             )
 

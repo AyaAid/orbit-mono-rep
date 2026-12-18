@@ -1,3 +1,4 @@
+from datetime import datetime
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field, field_validator
@@ -38,6 +39,9 @@ class InstanceResponse(BaseModel):
     url: str | None
     image: str | None
     error: str | None
+    namespace: str | None
+    failed_step: InstanceStatus | None
+    created_at: datetime
 
     @classmethod
     def from_instance(cls, instance: Instance, *, project_id: str) -> "InstanceResponse":
@@ -51,4 +55,7 @@ class InstanceResponse(BaseModel):
             url=instance.url,
             image=instance.image,
             error=instance.error,
+            namespace=instance.namespace,
+            failed_step=instance.failed_step,
+            created_at=instance.created_at,
         )

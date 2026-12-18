@@ -145,7 +145,10 @@ instance with `GET /instances/{id}` until its status is `READY` or `FAILED`:
   "status": "QUEUED",
   "url": null,
   "image": null,
-  "error": null
+  "error": null,
+  "namespace": null,
+  "failed_step": null,
+  "created_at": "2026-12-17T09:30:00Z"
 }
 ```
 

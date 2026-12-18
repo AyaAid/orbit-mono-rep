@@ -10,6 +10,9 @@ export interface Instance {
   url: string | null;
   image: string | null;
   error: string | null;
+  namespace: string | null;
+  failed_step: InstanceStatus | null;
+  created_at: string;
 }
 
 export interface CreateInstanceRequest {

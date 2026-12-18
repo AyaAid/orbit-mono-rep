@@ -21,6 +21,8 @@ class InstanceBuilder(Protocol):
 
 
 class InstanceDeployer(Protocol):
+    def namespace_of(self, instance: Instance) -> str: ...
+
     def apply(self, instance: Instance, build_result: BuildResult) -> None: ...
 
     def wait_until_ready(self, instance: Instance) -> DeploymentResult: ...
@@ -105,6 +107,7 @@ class InstanceService:
             self._set_status(instance, InstanceStatus.BUILDING)
             build_result = self._builder.build(instance)
             instance.image = build_result.image
+            instance.namespace = self._deployer.namespace_of(instance)
             self._set_status(instance, InstanceStatus.DEPLOYING)
             self._deployer.apply(instance, build_result)
             self._set_status(instance, InstanceStatus.STARTING)
@@ -132,5 +135,7 @@ class InstanceService:
         self._repository.save(instance)
 
     def _fail(self, instance: Instance, error: str) -> None:
+        if instance.status in INTERRUPTED_STATUSES:
+            instance.failed_step = instance.status
         instance.error = error
         self._set_status(instance, InstanceStatus.FAILED)

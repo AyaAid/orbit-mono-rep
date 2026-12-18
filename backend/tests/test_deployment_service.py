@@ -89,6 +89,11 @@ class DeploymentServiceApplyTest(unittest.TestCase):
                 DeploymentService().apply(_instance(), _image())
 
 
+class DeploymentServiceNamespaceTest(unittest.TestCase):
+    def test_namespace_of_gives_the_namespace_the_instance_is_deployed_in(self) -> None:
+        self.assertEqual(DeploymentService().namespace_of(_instance()), "demo-abc12345")
+
+
 class DeploymentServiceWaitUntilReadyTest(unittest.TestCase):
     def test_returns_deployment_result_with_namespace_and_url(self) -> None:
         service = DeploymentService()

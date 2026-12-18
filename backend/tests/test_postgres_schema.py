@@ -48,6 +48,8 @@ class CreateSchemaTests(unittest.TestCase):
                 "url",
                 "image",
                 "error",
+                "namespace",
+                "failed_step",
                 "created_at",
                 "updated_at",
             },
@@ -69,3 +71,18 @@ class CreateSchemaTests(unittest.TestCase):
                 " VALUES (%s, %s, %s, %s, %s, %s)",
                 ("instance-1", "missing", "demo", "https://example.com", 8000, "QUEUED"),
             )
+
+    def test_adds_the_new_columns_to_an_existing_instances_table(self) -> None:
+        self.connection.execute(
+            "CREATE TABLE projects (id TEXT PRIMARY KEY, name TEXT NOT NULL,"
+            " created_at TIMESTAMPTZ NOT NULL DEFAULT now(),"
+            " updated_at TIMESTAMPTZ NOT NULL DEFAULT now())"
+        )
+        self.connection.execute(
+            "CREATE TABLE instances (id TEXT PRIMARY KEY, name TEXT NOT NULL,"
+            " created_at TIMESTAMPTZ NOT NULL DEFAULT now())"
+        )
+
+        create_schema(self.connection)
+
+        self.assertLessEqual({"namespace", "failed_step"}, self.columns_of("instances"))

@@ -22,6 +22,9 @@ class InstanceServiceTests(unittest.TestCase):
                 raise AssertionError("creation must not build")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 raise AssertionError("creation must not deploy")
 
@@ -50,6 +53,9 @@ class InstanceServiceTests(unittest.TestCase):
                 return BuildResult(image="orbit-project:test")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 if instance.status is not InstanceStatus.DEPLOYING:
                     raise AssertionError("instance must be DEPLOYING before apply")
@@ -93,6 +99,8 @@ class InstanceServiceTests(unittest.TestCase):
         self.assertEqual(instance.status, InstanceStatus.READY)
         self.assertEqual(instance.image, "orbit-project:test")
         self.assertEqual(instance.url, "http://localhost:8000")
+        self.assertEqual(instance.namespace, "demo-abc12345")
+        self.assertIsNone(instance.failed_step)
         self.assertEqual(instance.environment_id, service.default_environment.id)
         self.assertEqual(
             service.default_project.environments,
@@ -112,6 +120,9 @@ class InstanceServiceTests(unittest.TestCase):
                 raise BuildError("docker build failed")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 raise AssertionError("unexpected deployment")
 
@@ -131,6 +142,8 @@ class InstanceServiceTests(unittest.TestCase):
         self.assertIsNotNone(failed_instance)
         self.assertEqual(failed_instance.status, InstanceStatus.FAILED)
         self.assertEqual(failed_instance.error, "docker build failed")
+        self.assertEqual(failed_instance.failed_step, InstanceStatus.BUILDING)
+        self.assertIsNone(failed_instance.namespace)
 
     def test_multiple_instances_share_default_project_main_environment(self) -> None:
         class Builder:
@@ -138,6 +151,9 @@ class InstanceServiceTests(unittest.TestCase):
                 return BuildResult(image="orbit-project:test")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 return None
 
@@ -168,6 +184,9 @@ class InstanceServiceTests(unittest.TestCase):
                 return BuildResult(image="orbit-project:test")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 raise DeploymentError("pull https://user:s3cr3t@example.com/demo.git failed")
 
@@ -184,6 +203,8 @@ class InstanceServiceTests(unittest.TestCase):
         failed = repository.get(instance.id)
         self.assertEqual(failed.status, InstanceStatus.FAILED)
         self.assertNotIn("s3cr3t", failed.error)
+        self.assertEqual(failed.failed_step, InstanceStatus.DEPLOYING)
+        self.assertEqual(failed.namespace, "demo-abc12345")
 
     def test_unexpected_exception_marks_instance_failed(self) -> None:
         class Builder:
@@ -191,6 +212,9 @@ class InstanceServiceTests(unittest.TestCase):
                 raise RuntimeError("boom with internal details")
 
         class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
             def apply(self, instance: Instance, build_result: BuildResult) -> None:
                 raise AssertionError("unexpected deployment")
 
@@ -208,6 +232,33 @@ class InstanceServiceTests(unittest.TestCase):
         failed = repository.get(instance.id)
         self.assertEqual(failed.status, InstanceStatus.FAILED)
         self.assertEqual(failed.error, "Unexpected error during deployment.")
+        self.assertEqual(failed.failed_step, InstanceStatus.BUILDING)
+
+    def test_readiness_failure_records_the_starting_step(self) -> None:
+        class Builder:
+            def build(self, instance: Instance) -> BuildResult:
+                return BuildResult(image="orbit-project:test")
+
+        class Deployer:
+            def namespace_of(self, instance: Instance) -> str:
+                return "demo-abc12345"
+
+            def apply(self, instance: Instance, build_result: BuildResult) -> None:
+                pass
+
+            def wait_until_ready(self, instance: Instance) -> DeploymentResult:
+                raise DeploymentError("app never answered")
+
+        repository = InMemoryInstanceRepository()
+        service = InstanceService(
+            Builder(), Deployer(), repository, projects=InMemoryProjectRepository()
+        )
+        instance = service.create_instance("demo", "repo", 8000)
+        service.run_instance(instance.id)
+
+        failed = repository.get(instance.id)
+        self.assertEqual(failed.failed_step, InstanceStatus.STARTING)
+        self.assertEqual(failed.namespace, "demo-abc12345")
 
     def test_fail_interrupted_instances_only_touches_intermediate_statuses(self) -> None:
         repository = InMemoryInstanceRepository()
@@ -238,7 +289,9 @@ class InstanceServiceTests(unittest.TestCase):
             interrupted = repository.get(saved[status])
             self.assertEqual(interrupted.status, InstanceStatus.FAILED)
             self.assertEqual(interrupted.error, "Interrupted by an API restart.")
+            self.assertEqual(interrupted.failed_step, status)
         for status in (InstanceStatus.QUEUED, InstanceStatus.READY, InstanceStatus.FAILED):
             untouched = repository.get(saved[status])
             self.assertEqual(untouched.status, status)
             self.assertIsNone(untouched.error)
+            self.assertIsNone(untouched.failed_step)

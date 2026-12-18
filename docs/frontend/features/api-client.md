@@ -17,7 +17,7 @@ Les types sont définis dans `frontend/src/types/instance.ts` et suivent le [con
 | Type | Usage |
 |---|---|
 | `InstanceStatus` | `QUEUED`, `BUILDING`, `DEPLOYING`, `STARTING`, `READY` ou `FAILED` |
-| `Instance` | instance renvoyée par l'API, avec `environment_id` et `project_id` (le projet logique auquel elle appartient) |
+| `Instance` | instance renvoyée par l'API, avec `environment_id` et `project_id` (le projet logique auquel elle appartient), `namespace`, `failed_step` (étape en échec) et `created_at` (date ISO 8601) |
 | `CreateInstanceRequest` | données envoyées à la création, `port` étant facultatif |
 | `InstancesApi` | les deux fonctions communes aux appels réels et au mock |
 | `FieldErrors` | un message par champ de `CreateInstanceRequest` (`InstanceField`) |
@@ -34,7 +34,7 @@ Activé par `VITE_USE_MOCK=true`. Le statut avance d'une étape toutes les 3 sec
 | Nom contenant `invalid` à la création | `ApiError` 422 sur le nom |
 | URL contenant `unsupported` à la création | `ApiError` 400 sur l'URL |
 
-`image` est renseignée à partir de `DEPLOYING`, et `url` seulement à `READY`. Les projets sont gardés en mémoire : ils disparaissent au rechargement de la page.
+`image` est renseignée à partir de `DEPLOYING`, `namespace` à partir de `DEPLOYING`, `url` seulement à `READY`, et `failed_step` vaut `BUILDING` à l'échec. Les projets sont gardés en mémoire : ils disparaissent au rechargement de la page.
 
 ## Limites actuelles du backend
 
